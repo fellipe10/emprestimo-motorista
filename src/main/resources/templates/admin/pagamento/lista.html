@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+    <head><title>Pagamentos</title></head>
+    <body>
+        <th:block th:replace="~{layout/base :: layout(~{::content}, ~{}, ~{})}">
+            <th:block th:ref="content">
+                <div class="container-fluid py-4">
+
+                    <div class="d-flex align-items-center justify-content-between mb-4">
+                        <div>
+                            <h2 class="fw-bold mb-0" style="color:var(--amber)">Pagamentos</h2>
+                            <p class="text-muted small mb-0">Histórico geral de todos os pagamentos</p>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a href="/admin/pagamento/pendentes" class="btn btn-warning btn-sm">
+                                <i class="bi bi-hourglass-split me-1"></i>Pendentes
+                            </a>
+                            <a href="/admin/pagamento/novo" class="btn btn-amber btn-sm">
+                                <i class="bi bi-plus-lg me-1"></i>Novo Pagamento
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="card card-dark">
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-dark table-hover align-middle mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Motorista</th>
+                                            <th>Empréstimo</th>
+                                            <th>Valor</th>
+                                            <th>Tipo</th>
+                                            <th>Status</th>
+                                            <th>Informado em</th>
+                                            <th>Confirmado em</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="p : ${pagamentos}">
+                                            <td th:text="${p.id}"></td>
+                                            <td th:text="${p.emprestimo.motorista.nome}"></td>
+                                            <td th:text="'#' + ${p.emprestimo.id}"></td>
+                                            <td>
+                <span th:classappend="${p.status.name() == 'ACRESCIMO_ATRASO'} ? 'text-danger' : 'text-success'"
+                      th:text="'R$ ' + ${#numbers.formatDecimal(p.valor.abs(), 1, 'POINT', 2, 'COMMA')}"></span>
+                                            </td>
+                                            <td th:text="${p.status.name()}"></td>
+                                            <td>
+                <span th:classappend="${
+                    p.status.name() == 'PAGAMENTO' ? 'badge-pendente' :
+                    p.status.name() == 'QUITACAO' ? 'badge-quitado' :
+                    p.status.name() == 'CANCELAMENTO' ? 'badge-cancelado' :
+                    p.status.name() == 'ACRESCIMO_ATRASO' ? 'badge-atrasado' : 'badge-ativo'
+                  }" class="badge" th:text="${p.status.name()}"></span>
+                                            </td>
+                                            <td th:text="${#temporals.format(p.informadoEm, 'dd/MM/yyyy HH:mm')}"></td>
+                                            <td>
+                <span th:if="${p.confirmadoEm != null}"
+                      th:text="${#temporals.format(p.confirmadoEm, 'dd/MM/yyyy HH:mm')}"></span>
+                                                <span th:unless="${p.confirmadoEm != null}" class="text-muted">—</span>
+                                            </td>
+                                        </tr>
+                                        <tr th:if="${#lists.isEmpty(pagamentos)}">
+                                            <td colspan="8" class="text-center text-muted py-4">Nenhum pagamento encontrado.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </th:block>
+        </th:block>
+    </body>
+</html>

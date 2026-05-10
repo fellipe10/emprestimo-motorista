@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+    <head><title>Novo Empréstimo</title></head>
+    <body th:replace="~{layout/base :: layout(~{::content}, ~{}, ~{})}">
+        <th:block th:fragment="content">
+
+            <div class="container-fluid">
+
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <a href="/admin/emprestimos" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i>
+                    </a>
+                    <div>
+                        <h2 class="fw-bold mb-0 text-amber">Novo Empréstimo</h2>
+                        <small style="color:#9ba3b8">Preencha os dados do empréstimo</small>
+                    </div>
+                </div>
+
+                <form action="/admin/emprestimos/novo" method="post" th:object="${emprestimo}">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+                    <div class="row g-4">
+
+                        <!-- ── Dados principais ── -->
+                        <div class="col-lg-6">
+                            <div class="card card-dark h-100">
+                                <div class="card-header">
+                        <span class="fw-semibold">
+                            <i class="bi bi-cash-stack me-2 text-amber"></i>Dados do Empréstimo
+                        </span>
+                                </div>
+                                <div class="card-body d-flex flex-column gap-3">
+
+                                    <div>
+                                        <label class="form-label">Motorista <span class="text-danger">*</span></label>
+                                        <select name="motoristaId" class="form-select" required
+                                                id="selectMotorista" onchange="simular()">
+                                            <option value="">Selecione o motorista...</option>
+                                            <option th:each="m : ${motoristas}"
+                                                    th:value="${m.id}"
+                                                    th:text="${m.nome}"
+                                                    th:selected="${m.id == motoristaPreSelecionado}">
+                                            </option>
+                                        </select>
+                                    </div>
+
+                                    <div>
+                                        <label class="form-label">Valor Emprestado <span class="text-danger">*</span></label>
+                                        <div class="input-group">
+                                <span class="input-group-text"
+                                      style="background:rgba(255,255,255,.04);border-color:var(--border);color:var(--text-muted)">R$</span>
+                                            <input type="number" th:field="*{valorEmprestado}" class="form-control"
+                                                   step="0.01" min="0.01" required placeholder="0,00"
+                                                   oninput="simular()"/>
+                                        </div>
+                                        <div class="text-danger small" th:if="${#fields.hasErrors('valorEmprestado')}"
+                                             th:errors="*{valorEmprestado}"></div>
+                                    </div>
+
+                                    <div>
+                                        <label class="form-label">Valor da Diária <span class="text-danger">*</span></label>
+                                        <div class="input-group">
+                                <span class="input-group-text"
+                                      style="background:rgba(255,255,255,.04);border-color:var(--border);color:var(--text-muted)">R$</span>
+                                            <input type="number" th:field="*{valorDiaria}" class="form-control"
+                                                   step="0.01" min="0.01" required placeholder="0,00"
+                                                   oninput="simular()"/>
+                                        </div>
+                                        <div class="text-danger small" th:if="${#fields.hasErrors('valorDiaria')}"
+                                             th:errors="*{valorDiaria}"></div>
+                                    </div>
+
+                                    <div>
+                                        <label class="form-label">Acréscimo por Atraso <span class="text-danger">*</span></label>
+                                        <div class="input-group">
+                                <span class="input-group-text"
+                                      style="background:rgba(255,255,255,.04);border-color:var(--border);color:var(--text-muted)">R$</span>
+                                            <input type="number" th:field="*{acrescimoPorAtraso}" class="form-control"
+                                                   step="0.01" min="0.01" required placeholder="0,00"/>
+                                        </div>
+                                        <div class="text-danger small" th:if="${#fields.hasErrors('acrescimoPorAtraso')}"
+                                             th:errors="*{acrescimoPorAtraso}"></div>
+                                    </div>
+
+                                    <div>
+                                        <label class="form-label">Horário Limite de Pagamento <span class="text-danger">*</span></label>
+                                        <input type="time" th:field="*{horarioLimitePagamento}" class="form-control" required/>
+                                        <div class="text-danger small" th:if="${#fields.hasErrors('horarioLimitePagamento')}"
+                                             th:errors="*{horarioLimitePagamento}"></div>
+                                    </div>
+
+                                    <div>
+                                        <label class="form-label">Data de Início <span class="text-danger">*</span></label>
+                                        <input type="date" th:field="*{dataInicio}" class="form-control" required/>
+                                        <div class="text-danger small" th:if="${#fields.hasErrors('dataInicio')}"
+                                             th:errors="*{dataInicio}"></div>
+                                    </div>
+
+                                    <div>
+                                        <label class="form-label">
+                                            Observações <span class="text-muted fw-normal">(opcional)</span>
+                                        </label>
+                                        <textarea th:field="*{observacoes}" class="form-control" rows="2"
+                                                  placeholder="Anotações sobre o empréstimo..."></textarea>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ── Simulação ao vivo ── -->
+                        <div class="col-lg-6">
+                            <div class="card card-dark h-100" style="border-color:var(--accent)">
+                                <div class="card-header">
+                        <span class="fw-semibold">
+                            <i class="bi bi-calculator me-2 text-amber"></i>Simulação
+                        </span>
+                                </div>
+                                <div class="card-body d-flex flex-column gap-3">
+
+                                    <div class="d-flex justify-content-between py-2 border-bottom"
+                                         style="border-color:var(--border)!important">
+                                        <span style="color:#9ba3b8">Valor emprestado</span>
+                                        <span class="fw-semibold" id="sim-valor">R$ 0,00</span>
+                                    </div>
+
+                                    <div class="d-flex justify-content-between py-2 border-bottom"
+                                         style="border-color:var(--border)!important">
+                                        <span style="color:#9ba3b8">Juros (44%)</span>
+                                        <span class="fw-semibold text-warning" id="sim-juros">R$ 0,00</span>
+                                    </div>
+
+                                    <div class="d-flex justify-content-between py-2 border-bottom"
+                                         style="border-color:var(--border)!important">
+                                        <span style="color:#9ba3b8">Diária</span>
+                                        <span class="fw-semibold" id="sim-diaria">R$ 0,00</span>
+                                    </div>
+
+                                    <div class="d-flex justify-content-between py-2 border-bottom"
+                                         style="border-color:var(--border)!important">
+                                        <span style="color:#9ba3b8">Dias para quitar</span>
+                                        <span class="fw-semibold" id="sim-dias">—</span>
+                                    </div>
+
+                                    <div class="d-flex justify-content-between py-2 mt-2">
+                                        <span class="fw-bold fs-6">Saldo Inicial</span>
+                                        <span class="fw-bold fs-5 text-amber" id="sim-saldo">R$ 0,00</span>
+                                    </div>
+
+                                    <div class="alert alert-warning small py-2 mb-0 mt-auto d-flex gap-2 align-items-center">
+                                        <i class="bi bi-info-circle"></i>
+                                        O saldo devedor inicial inclui <strong>44% de juros</strong> sobre o valor emprestado.
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Botões -->
+                    <div class="d-flex gap-2 justify-content-end mt-4">
+                        <a href="/admin/emprestimos" class="btn btn-outline-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-amber px-4">
+                            <i class="bi bi-check-lg me-1"></i>Criar Empréstimo
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+
+            <script>
+                const JUROS = 1.44;
+
+                function fmt(v) {
+                    return 'R$ ' + v.toFixed(2).replace('.', ',');
+                }
+
+                function simular() {
+                    const valor  = parseFloat(document.querySelector('[name="valorEmprestado"]').value) || 0;
+                    const diaria = parseFloat(document.querySelector('[name="valorDiaria"]').value) || 0;
+                    const juros  = valor * 0.44;
+                    const saldo  = valor * JUROS;
+
+                    document.getElementById('sim-valor').textContent  = fmt(valor);
+                    document.getElementById('sim-juros').textContent  = fmt(juros);
+                    document.getElementById('sim-diaria').textContent = fmt(diaria);
+                    document.getElementById('sim-saldo').textContent  = fmt(saldo);
+
+                    if (diaria > 0 && saldo > 0) {
+                        const dias = Math.ceil(saldo / diaria);
+                        document.getElementById('sim-dias').textContent = dias + ' dia' + (dias > 1 ? 's' : '');
+                    } else {
+                        document.getElementById('sim-dias').textContent = '—';
+                    }
+                }
+            </script>
+
+        </th:block>
+    </body>
+</html>

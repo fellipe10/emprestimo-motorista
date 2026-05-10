@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+    <head><title>Motorista</title></head>
+    <body th:replace="~{layout/base :: layout(~{::content}, ~{}, ~{})}">
+        <th:block th:fragment="content">
+
+            <div class="container-fluid">
+
+                <!-- Cabeçalho -->
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <a href="/admin/motoristas" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i>
+                    </a>
+                    <div>
+                        <h2 class="fw-bold mb-0 text-amber"
+                            th:text="${editando} ? 'Editar Motorista' : 'Novo Motorista'">
+                            Novo Motorista
+                        </h2>
+                        <small class="text-muted">Preencha os dados do motorista</small>
+                    </div>
+                </div>
+
+                <div th:if="${errorMsg}" class="alert alert-danger alert-dismissible fade show d-flex gap-2">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <span th:text="${errorMsg}"></span>
+                    <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+                </div>
+
+                <form th:action="${editando} ? @{/admin/motoristas/{id}/editar(id=${motorista.id})} : @{/admin/motoristas/novo}"
+                      th:object="${motorista}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+                    <div class="row g-4">
+
+                        <!-- ── Dados Pessoais ── -->
+                        <div class="col-lg-6">
+                            <div class="card card-dark h-100">
+                                <div class="card-header">
+                        <span class="fw-semibold">
+                            <i class="bi bi-person me-2 text-amber"></i>Dados Pessoais
+                        </span>
+                                </div>
+                                <div class="card-body d-flex flex-column gap-3">
+
+                                    <div>
+                                        <label class="form-label">Nome completo</label>
+                                        <input type="text" th:field="*{nome}" class="form-control"
+                                               placeholder="Ex: João da Silva"/>
+                                        <div class="text-danger small" th:if="${#fields.hasErrors('nome')}"
+                                             th:errors="*{nome}"></div>
+                                    </div>
+
+                                    <div>
+                                        <label class="form-label">CPF</label>
+                                        <input type="text" th:field="*{cpf}" class="form-control"
+                                               placeholder="000.000.000-00"/>
+                                        <div class="text-danger small" th:if="${#fields.hasErrors('cpf')}"
+                                             th:errors="*{cpf}"></div>
+                                    </div>
+
+                                    <div>
+                                        <label class="form-label">Telefone</label>
+                                        <input type="text" th:field="*{telefone}" class="form-control"
+                                               placeholder="(00) 90000-0000"/>
+                                        <div class="text-danger small" th:if="${#fields.hasErrors('telefone')}"
+                                             th:errors="*{telefone}"></div>
+                                    </div>
+
+                                    <div>
+                                        <label class="form-label">Placa do Veículo</label>
+                                        <input type="text" th:field="*{placaVeiculo}" class="form-control"
+                                               placeholder="ABC-1234"/>
+                                        <div class="text-danger small" th:if="${#fields.hasErrors('placaVeiculo')}"
+                                             th:errors="*{placaVeiculo}"></div>
+                                    </div>
+
+                                    <div>
+                                        <label class="form-label">Chave Pix</label>
+                                        <input type="text" th:field="*{chavePix}" class="form-control"
+                                               placeholder="CPF, e-mail, telefone ou chave aleatória"/>
+                                        <div class="text-danger small" th:if="${#fields.hasErrors('chavePix')}"
+                                             th:errors="*{chavePix}"></div>
+                                    </div>
+
+                                    <div th:if="${!editando}">
+                                        <label class="form-label">Senha de Acesso</label>
+                                        <input type="password" name="senhaAcesso" class="form-control"
+                                               placeholder="Senha para login do motorista" required/>
+                                        <div class="form-text">O login será o CPF do motorista.</div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ── Endereço ── -->
+                        <div class="col-lg-6">
+                            <div class="card card-dark h-100">
+                                <div class="card-header">
+                        <span class="fw-semibold">
+                            <i class="bi bi-geo-alt me-2 text-amber"></i>Endereço
+                        </span>
+                                </div>
+                                <div class="card-body d-flex flex-column gap-3">
+
+                                    <div>
+                                        <label class="form-label">CEP</label>
+                                        <input type="text" th:field="*{endereco.cep}" id="cep"
+                                               class="form-control" placeholder="00000-000"
+                                               onblur="buscarCep(this.value)"/>
+                                        <div class="text-danger small" th:if="${#fields.hasErrors('endereco.cep')}"
+                                             th:errors="*{endereco.cep}"></div>
+                                    </div>
+
+                                    <div>
+                                        <label class="form-label">Logradouro</label>
+                                        <input type="text" th:field="*{endereco.logradouro}" id="logradouro"
+                                               class="form-control" placeholder="Rua, Avenida..."/>
+                                        <div class="text-danger small" th:if="${#fields.hasErrors('endereco.logradouro')}"
+                                             th:errors="*{endereco.logradouro}"></div>
+                                    </div>
+
+                                    <div class="row g-2">
+                                        <div class="col-4">
+                                            <label class="form-label">Número</label>
+                                            <input type="text" th:field="*{endereco.numero}"
+                                                   class="form-control" placeholder="Nº"/>
+                                            <div class="text-danger small" th:if="${#fields.hasErrors('endereco.numero')}"
+                                                 th:errors="*{endereco.numero}"></div>
+                                        </div>
+                                        <div class="col-8">
+                                            <label class="form-label">
+                                                Complemento <span class="text-muted fw-normal">(opcional)</span>
+                                            </label>
+                                            <input type="text" th:field="*{endereco.complemento}"
+                                                   class="form-control" placeholder="Apto, Bloco..."/>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="form-label">Bairro</label>
+                                        <input type="text" th:field="*{endereco.bairro}" id="bairro"
+                                               class="form-control" placeholder="Bairro"/>
+                                        <div class="text-danger small" th:if="${#fields.hasErrors('endereco.bairro')}"
+                                             th:errors="*{endereco.bairro}"></div>
+                                    </div>
+
+                                    <div class="row g-2">
+                                        <div class="col-8">
+                                            <label class="form-label">Cidade</label>
+                                            <input type="text" th:field="*{endereco.cidade}" id="cidade"
+                                                   class="form-control" placeholder="Cidade"/>
+                                            <div class="text-danger small" th:if="${#fields.hasErrors('endereco.cidade')}"
+                                                 th:errors="*{endereco.cidade}"></div>
+                                        </div>
+                                        <div class="col-4">
+                                            <label class="form-label">Estado</label>
+                                            <input type="text" th:field="*{endereco.estado}" id="estado"
+                                                   class="form-control" placeholder="UF" maxlength="2"/>
+                                            <div class="text-danger small" th:if="${#fields.hasErrors('endereco.estado')}"
+                                                 th:errors="*{endereco.estado}"></div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Botões -->
+                    <div class="d-flex gap-2 justify-content-end mt-4">
+                        <a href="/admin/motoristas" class="btn btn-outline-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-amber px-4">
+                            <i class="bi bi-check-lg me-1"></i>
+                            <span th:text="${editando} ? 'Salvar Alterações' : 'Cadastrar Motorista'">Salvar</span>
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+
+            <script>
+                async function buscarCep(cep) {
+                    cep = cep.replace(/\D/g, '');
+                    if (cep.length !== 8) return;
+                    try {
+                        const r = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+                        const d = await r.json();
+                        if (d.erro) return;
+                        document.getElementById('logradouro').value = d.logradouro || '';
+                        document.getElementById('bairro').value     = d.bairro     || '';
+                        document.getElementById('cidade').value     = d.localidade || '';
+                        document.getElementById('estado').value     = d.uf         || '';
+                    } catch(e) {}
+                }
+            </script>
+
+        </th:block>
+    </body>
+</html>

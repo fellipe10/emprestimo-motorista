@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+    <head><title>Meus Pagamentos</title></head>
+    <body>
+        <th:block th:replace="~{layout/base :: layout(~{::content}, ~{}, ~{})}">
+            <th:block th:ref="content">
+                <div class="container-fluid py-4">
+
+                    <div class="d-flex align-items-center justify-content-between mb-4">
+                        <div>
+                            <h2 class="fw-bold mb-0" style="color:var(--amber)">Meus Pagamentos</h2>
+                            <p class="text-muted small">Histórico completo do seu empréstimo</p>
+                        </div>
+                        <a href="/motorista/informar-pagamento" class="btn btn-amber btn-sm">
+                            <i class="bi bi-send me-1"></i>Informar Novo
+                        </a>
+                    </div>
+
+                    <div class="card card-dark" th:if="${emprestimo}">
+                        <div class="card-header bg-transparent border-secondary">
+                            <span class="fw-semibold">Empréstimo <span th:text="'#' + ${emprestimo.id}"></span></span>
+                            <span class="ms-3 text-muted small">Saldo atual:
+        <strong class="text-amber"
+                th:text="'R$ ' + ${#numbers.formatDecimal(emprestimo.saldoDevedor, 1, 'POINT', 2, 'COMMA')}"></strong>
+      </span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Data</th>
+                                        <th>Tipo</th>
+                                        <th>Valor</th>
+                                        <th>Status</th>
+                                        <th>Confirmado em</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="p : ${pagamentos}">
+                                        <td th:text="${#temporals.format(p.informadoEm, 'dd/MM/yyyy HH:mm')}"></td>
+                                        <td th:text="${p.status.name()}"></td>
+                                        <td th:classappend="${p.status.name() == 'ACRESCIMO_ATRASO'} ? 'text-danger' : 'text-success'"
+                                            th:text="(${p.status.name() == 'ACRESCIMO_ATRASO'} ? '+ ' : '- ') + 'R$ ' + ${#numbers.formatDecimal(p.valor.abs(), 1, 'POINT', 2, 'COMMA')}">
+                                        </td>
+                                        <td>
+              <span th:classappend="${
+                p.status.name() == 'PAGAMENTO' ? 'badge-pendente' :
+                p.status.name() == 'QUITACAO' ? 'badge-quitado' :
+                p.status.name() == 'CANCELAMENTO' ? 'badge-cancelado' :
+                p.status.name() == 'ACRESCIMO_ATRASO' ? 'badge-atrasado' : 'badge-ativo'
+              }" class="badge" th:text="${p.status.name()}"></span>
+                                        </td>
+                                        <td>
+              <span th:if="${p.confirmadoEm != null}"
+                    th:text="${#temporals.format(p.confirmadoEm, 'dd/MM/yyyy HH:mm')}"></span>
+                                            <span th:unless="${p.confirmadoEm != null}" class="text-muted">Aguardando</span>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(pagamentos)}">
+                                        <td colspan="5" class="text-center text-muted py-4">Nenhum pagamento registrado.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div th:unless="${emprestimo}" class="card card-dark text-center py-5">
+                        <div class="card-body">
+                            <i class="bi bi-emoji-smile fs-1 text-success d-block mb-3"></i>
+                            <h5 class="text-muted">Sem empréstimos ativos.</h5>
+                        </div>
+                    </div>
+
+                </div>
+            </th:block>
+        </th:block>
+    </body>
+</html>

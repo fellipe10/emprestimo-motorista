@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+    <head><title>Detalhe do Empréstimo</title></head>
+    <body th:replace="~{layout/base :: layout(~{::content}, ~{}, ~{})}">
+        <th:block th:fragment="content">
+            <div class="container-fluid">
+
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <a href="/admin/emprestimos" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i>
+                    </a>
+                    <div>
+                        <h2 class="fw-bold mb-0 text-amber">
+                            Empréstimo <span th:text="'#' + ${emprestimo.id}"></span>
+                        </h2>
+                        <small style="color:#9ba3b8">Detalhes e histórico de pagamentos</small>
+                    </div>
+                    <div class="ms-auto d-flex gap-2">
+                        <a th:href="@{/admin/pagamentos/novo(emprestimoId=${emprestimo.id})}"
+                           th:if="${emprestimo.status.name() == 'ATIVO' or emprestimo.status.name() == 'ATRASADO'}"
+                           class="btn btn-amber btn-sm">
+                            <i class="bi bi-plus-lg me-1"></i>Registrar Pagamento
+                        </a>
+                        <form th:if="${emprestimo.status.name() == 'ATIVO' or emprestimo.status.name() == 'ATRASADO'}"
+                              th:action="@{/admin/emprestimos/{id}/cancelar(id=${emprestimo.id})}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <button type="submit" class="btn btn-outline-danger btn-sm"
+                                    onclick="return confirm('Cancelar este empréstimo?')">
+                                <i class="bi bi-x-circle me-1"></i>Cancelar
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+
+                    <!-- Info do empréstimo -->
+                    <div class="col-lg-4">
+                        <div class="card card-dark h-100">
+                            <div class="card-header">
+                                <span class="fw-semibold"><i class="bi bi-file-text me-2 text-amber"></i>Resumo</span>
+                            </div>
+                            <div class="card-body">
+                                <dl class="row small mb-0">
+                                    <dt class="col-6" style="color:#9ba3b8">Motorista</dt>
+                                    <dd class="col-6 fw-semibold" th:text="${emprestimo.motorista.nome}"></dd>
+
+                                    <dt class="col-6" style="color:#9ba3b8">Status</dt>
+                                    <dd class="col-6">
+                            <span th:classappend="${
+                                emprestimo.status.name() == 'ATIVO'     ? 'badge-ativo' :
+                                emprestimo.status.name() == 'QUITADO'   ? 'badge-quitado' :
+                                emprestimo.status.name() == 'ATRASADO'  ? 'badge-atrasado' : 'badge-cancelado'
+                            }" class="badge" th:text="${emprestimo.status.name()}"></span>
+                                    </dd>
+
+                                    <dt class="col-6 mt-2" style="color:#9ba3b8">Valor Emprestado</dt>
+                                    <dd class="col-6 mt-2" th:text="'R$ ' + ${#numbers.formatDecimal(emprestimo.valorEmprestado, 1, 'POINT', 2, 'COMMA')}"></dd>
+
+                                    <dt class="col-6" style="color:#9ba3b8">Saldo Devedor</dt>
+                                    <dd class="col-6 text-amber fw-bold"
+                                        th:text="'R$ ' + ${#numbers.formatDecimal(emprestimo.saldoDevedor, 1, 'POINT', 2, 'COMMA')}"></dd>
+
+                                    <dt class="col-6 mt-2" style="color:#9ba3b8">Diária</dt>
+                                    <dd class="col-6 mt-2" th:text="'R$ ' + ${#numbers.formatDecimal(emprestimo.valorDiaria, 1, 'POINT', 2, 'COMMA')}"></dd>
+
+                                    <dt class="col-6" style="color:#9ba3b8">Acréscimo Atraso</dt>
+                                    <dd class="col-6 text-danger"
+                                        th:text="'R$ ' + ${#numbers.formatDecimal(emprestimo.acrescimoPorAtraso, 1, 'POINT', 2, 'COMMA')}"></dd>
+
+                                    <dt class="col-6 mt-2" style="color:#9ba3b8">Limite Pagamento</dt>
+                                    <dd class="col-6 mt-2" th:text="${#temporals.format(emprestimo.horarioLimitePagamento, 'HH:mm')}"></dd>
+
+                                    <dt class="col-6" style="color:#9ba3b8">Data Início</dt>
+                                    <dd class="col-6" th:text="${#temporals.format(emprestimo.dataInicio, 'dd/MM/yyyy')}"></dd>
+
+                                    <th:block th:if="${emprestimo.observacoes != null and !emprestimo.observacoes.isEmpty()}">
+                                        <dt class="col-12 mt-2" style="color:#9ba3b8">Observações</dt>
+                                        <dd class="col-12" th:text="${emprestimo.observacoes}"></dd>
+                                    </th:block>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Saldo em destaque + barra de progresso -->
+                    <div class="col-lg-4">
+                        <div class="card card-dark h-100" style="border-color: var(--accent)">
+                            <div class="card-body text-center d-flex flex-column justify-content-center py-4">
+                                <p style="color:#9ba3b8" class="mb-1 small">Saldo Devedor Atual</p>
+                                <div class="display-5 fw-bold text-amber mb-3"
+                                     th:text="'R$ ' + ${#numbers.formatDecimal(emprestimo.saldoDevedor, 1, 'POINT', 2, 'COMMA')}">
+                                </div>
+
+                                <!-- Barra de progresso -->
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between small mb-1">
+                                        <span style="color:#9ba3b8">Pago</span>
+                                        <span style="color:#9ba3b8">Total</span>
+                                    </div>
+                                    <div class="progress" style="height:8px; background:var(--border)">
+                                        <div class="progress-bar bg-amber"
+                                             th:with="pct=${emprestimo.valorEmprestado.compareTo(java.math.BigDecimal.ZERO) > 0 ?
+                                    emprestimo.valorEmprestado.subtract(emprestimo.saldoDevedor)
+                                        .divide(emprestimo.valorEmprestado, 2, T(java.math.RoundingMode).HALF_UP)
+                                        .multiply(T(java.math.BigDecimal).valueOf(100)) : T(java.math.BigDecimal).ZERO}"
+                                             th:style="'width:' + ${pct} + '%'">
+                                        </div>
+                                    </div>
+                                    <div class="d-flex justify-content-between small mt-1">
+                            <span class="text-success"
+                                  th:text="'R$ ' + ${#numbers.formatDecimal(emprestimo.valorEmprestado.subtract(emprestimo.saldoDevedor), 1, 'POINT', 2, 'COMMA')}"></span>
+                                        <span style="color:#9ba3b8"
+                                              th:text="'R$ ' + ${#numbers.formatDecimal(emprestimo.valorEmprestado, 1, 'POINT', 2, 'COMMA')}"></span>
+                                    </div>
+                                </div>
+
+                                <span th:if="${emprestimo.status.name() == 'QUITADO'}"
+                                      class="badge badge-quitado fs-6 py-2">✓ Empréstimo Quitado</span>
+                                <span th:if="${emprestimo.status.name() == 'CANCELADO'}"
+                                      class="badge badge-cancelado fs-6 py-2">Empréstimo Cancelado</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Info do motorista -->
+                    <div class="col-lg-4">
+                        <div class="card card-dark h-100">
+                            <div class="card-header">
+                                <span class="fw-semibold"><i class="bi bi-person me-2 text-amber"></i>Motorista</span>
+                            </div>
+                            <div class="card-body">
+                                <dl class="row small mb-0">
+                                    <dt class="col-5" style="color:#9ba3b8">Nome</dt>
+                                    <dd class="col-7 fw-semibold" th:text="${emprestimo.motorista.nome}"></dd>
+
+                                    <dt class="col-5" style="color:#9ba3b8">CPF</dt>
+                                    <dd class="col-7" th:text="${emprestimo.motorista.cpf}"></dd>
+
+                                    <dt class="col-5" style="color:#9ba3b8">Telefone</dt>
+                                    <dd class="col-7" th:text="${emprestimo.motorista.telefone}"></dd>
+
+                                    <dt class="col-5" style="color:#9ba3b8">Placa</dt>
+                                    <dd class="col-7" th:text="${emprestimo.motorista.placaVeiculo}"></dd>
+
+                                    <dt class="col-5" style="color:#9ba3b8">Chave Pix</dt>
+                                    <dd class="col-7" th:text="${emprestimo.motorista.chavePix}"></dd>
+                                </dl>
+                                <div class="mt-3">
+                                    <a th:href="@{/admin/motoristas/{id}(id=${emprestimo.motorista.id})}"
+                                       class="btn btn-sm btn-outline-secondary w-100">
+                                        <i class="bi bi-person-vcard me-1"></i>Ver perfil completo
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Histórico de pagamentos -->
+                    <div class="col-12">
+                        <div class="card card-dark">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <span class="fw-semibold"><i class="bi bi-clock-history me-2 text-amber"></i>Histórico de Pagamentos</span>
+                                <a th:href="@{/admin/pagamentos/novo(emprestimoId=${emprestimo.id})}"
+                                   th:if="${emprestimo.status.name() == 'ATIVO' or emprestimo.status.name() == 'ATRASADO'}"
+                                   class="btn btn-sm btn-amber">
+                                    <i class="bi bi-plus-lg me-1"></i>Novo Pagamento
+                                </a>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-dark table-hover align-middle mb-0 small">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Data</th>
+                                            <th>Valor</th>
+                                            <th>Tipo</th>
+                                            <th>Status</th>
+                                            <th>Confirmado em</th>
+                                            <th>Observação</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="p : ${emprestimo.pagamentos}">
+                                            <td th:text="${p.id}"></td>
+                                            <td th:text="${#temporals.format(p.informadoEm, 'dd/MM/yyyy HH:mm')}"></td>
+                                            <td th:classappend="${p.status.name() == 'ACRESCIMO_ATRASO'} ? 'text-danger' : 'text-success'"
+                                                th:text="'R$ ' + ${#numbers.formatDecimal(p.valor.abs(), 1, 'POINT', 2, 'COMMA')}"></td>
+                                            <td th:text="${p.status.name()}"></td>
+                                            <td>
+                                    <span th:classappend="${
+                                        p.status.name() == 'PAGAMENTO'       ? 'badge-pendente' :
+                                        p.status.name() == 'CONFIRMADO'      ? 'badge-confirmado' :
+                                        p.status.name() == 'QUITACAO'        ? 'badge-quitado' :
+                                        p.status.name() == 'CANCELAMENTO'    ? 'badge-cancelado' :
+                                        p.status.name() == 'ACRESCIMO_ATRASO'? 'badge-atrasado' : 'badge-ativo'
+                                    }" class="badge" th:text="${p.status.name()}"></span>
+                                            </td>
+                                            <td>
+                                    <span th:if="${p.confirmadoEm != null}"
+                                          th:text="${#temporals.format(p.confirmadoEm, 'dd/MM/yyyy HH:mm')}"></span>
+                                                <span th:unless="${p.confirmadoEm != null}" style="color:#9ba3b8">—</span>
+                                            </td>
+                                            <td th:text="${p.observacao ?: '—'}" style="color:#9ba3b8"></td>
+                                        </tr>
+                                        <tr th:if="${#lists.isEmpty(emprestimo.pagamentos)}">
+                                            <td colspan="7" class="text-center py-4" style="color:#9ba3b8">
+                                                <i class="bi bi-inbox d-block fs-4 mb-1"></i>
+                                                Nenhum pagamento registrado.
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </th:block>
+    </body>
+</html>

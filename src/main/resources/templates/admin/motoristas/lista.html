@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/base :: layout(~{::content}, ~{}, ~{})}">
+    <body>
+        <th:block th:fragment="content">
+
+            <!-- HEADER DA PÁGINA -->
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <div>
+                    <h2 style="font-family:'Syne',sans-serif;font-weight:800;font-size:1.4rem;">Motoristas</h2>
+                    <p style="color:var(--text-muted);font-size:.85rem;margin-top:2px;">
+                        Gerencie os motoristas cadastrados no sistema
+                    </p>
+                </div>
+                <a th:href="@{/admin/motoristas/novo}" class="btn-accent d-flex align-items-center gap-2 text-decoration-none">
+                    <i class="bi bi-plus-lg"></i> Novo Motorista
+                </a>
+            </div>
+
+            <!-- CARD TABELA -->
+            <div class="card">
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    <span><i class="bi bi-person-badge me-2"></i>Lista de Motoristas</span>
+                    <span style="font-family:'DM Sans',sans-serif;font-weight:400;font-size:.8rem;color:var(--text-muted);"
+                          th:text="${motoristas.size()} + ' cadastrado(s)'"></span>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Nome</th>
+                                <th>CPF</th>
+                                <th>Telefone</th>
+                                <th>Placa</th>
+                                <th>Chave Pix</th>
+                                <th>Login</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${motoristas.empty}">
+                                <td colspan="9" class="text-center py-5" style="color:var(--text-muted);">
+                                    <i class="bi bi-inbox d-block mb-2" style="font-size:2rem;"></i>
+                                    Nenhum motorista cadastrado ainda.
+                                </td>
+                            </tr>
+                            <tr th:each="m : ${motoristas}">
+                                <td style="color:var(--text-muted);" th:text="${m.id}"></td>
+                                <td>
+                                    <div style="font-weight:500;" th:text="${m.nome}"></div>
+                                </td>
+                                <td th:text="${m.cpf}"></td>
+                                <td th:text="${m.telefone}"></td>
+                                <td>
+                            <span style="font-family:'Syne',sans-serif;font-weight:700;font-size:.8rem;
+                                         background:var(--accent-dim);color:var(--accent);
+                                         padding:3px 8px;border-radius:6px;"
+                                  th:text="${m.placaVeiculo}"></span>
+                                </td>
+                                <td th:text="${m.chavePix}"></td>
+                                <td style="color:var(--text-muted);font-size:.8rem;"
+                                    th:text="${m.usuario != null ? m.usuario.username : '—'}"></td>
+                                <td>
+                            <span class="badge-status"
+                                  th:classappend="${m.ativo} ? 'badge-ativo' : 'badge-cancelado'"
+                                  th:text="${m.ativo} ? 'Ativo' : 'Inativo'"></span>
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-2">
+                                        <!-- Editar -->
+                                        <a th:href="@{/admin/motoristas/{id}/editar(id=${m.id})}"
+                                           class="btn btn-sm"
+                                           style="background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:7px;"
+                                           title="Editar">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+
+                                        <!-- Ativar / Inativar -->
+                                        <form th:action="@{/admin/motoristas/{id}/alternar-ativo(id=${m.id})}" method="post">
+                                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                            <button type="submit"
+                                                    class="btn btn-sm"
+                                                    style="border-radius:7px;"
+                                                    th:style="${m.ativo}
+                                                ? 'background:#ef444415;border:1px solid #ef444440;color:#ef4444;border-radius:7px;'
+                                                : 'background:#22c55e15;border:1px solid #22c55e40;color:#22c55e;border-radius:7px;'"
+                                                    th:title="${m.ativo} ? 'Inativar' : 'Ativar'">
+                                                <i class="bi"
+                                                   th:classappend="${m.ativo} ? 'bi-person-x' : 'bi-person-check'"></i>
+                                            </button>
+                                        </form>
+
+                                        <!-- Ver empréstimos -->
+                                        <a th:href="@{/admin/emprestimos(motoristaId=${m.id})}"
+                                           class="btn btn-sm"
+                                           style="background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:7px;"
+                                           title="Ver empréstimos">
+                                            <i class="bi bi-cash-stack"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </th:block>
+    </body>
+</html>

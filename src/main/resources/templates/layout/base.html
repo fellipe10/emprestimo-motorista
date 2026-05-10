@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:fragment="layout(content, extraCss, extraJs)">
+
+    <head>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <title>EmpréstimosApp</title>
+
+        <link rel="preconnect" href="https://fonts.googleapis.com"/>
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+        <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500&display=swap" rel="stylesheet"/>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+
+        <style>
+            :root {
+                --bg:          #0f1117;
+                --bg-card:     #181c27;
+                --bg-sidebar:  #13161f;
+                --accent:      #f0a500;
+                --accent-dim:  rgba(240,165,0,.12);
+                --text:        #e8eaf0;
+                --text-muted:  #9ba3b8;
+                --border:      #252a3a;
+                --success:     #22c55e;
+                --danger:      #ef4444;
+                --warning:     #f59e0b;
+                --info:        #38bdf8;
+                --sidebar-w:   260px;
+                --radius:      12px;
+            }
+
+            *, *::before, *::after { box-sizing: border-box; }
+
+            html, body {
+                margin: 0; padding: 0;
+                background: var(--bg);
+                color: var(--text);
+                font-family: 'DM Sans', sans-serif;
+                min-height: 100vh;
+            }
+
+            body { display: flex; }
+
+            /* ── Sidebar ── */
+            .sidebar {
+                width: var(--sidebar-w);
+                min-height: 100vh;
+                background: var(--bg-sidebar);
+                border-right: 1px solid var(--border);
+                position: fixed;
+                left: 0; top: 0;
+                padding: 24px 16px;
+                display: flex;
+                flex-direction: column;
+                z-index: 100;
+            }
+
+            .sidebar-brand {
+                font-family: 'Syne', sans-serif;
+                font-size: 1.15rem;
+                font-weight: 800;
+                color: var(--accent);
+                margin-bottom: 28px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                text-decoration: none;
+            }
+
+            .sidebar-section {
+                font-size: .68rem;
+                text-transform: uppercase;
+                letter-spacing: .1em;
+                color: var(--text-muted);
+                padding: 18px 14px 6px;
+                opacity: .55;
+            }
+
+            .sidebar a.nav-link {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 10px 14px;
+                border-radius: 8px;
+                color: var(--text-muted);
+                text-decoration: none;
+                font-size: .88rem;
+                margin-bottom: 2px;
+                transition: background .15s, color .15s;
+            }
+
+            .sidebar a.nav-link:hover,
+            .sidebar a.nav-link.active {
+                background: var(--accent-dim);
+                color: var(--accent);
+            }
+
+            .sidebar a.nav-link i { font-size: 1rem; width: 18px; text-align: center; }
+
+            /* ── Main ── */
+            .main-wrapper {
+                margin-left: var(--sidebar-w);
+                width: calc(100% - var(--sidebar-w));
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+            }
+
+            /* ── Topbar ── */
+            .topbar {
+                height: 64px;
+                background: var(--bg-card);
+                border-bottom: 1px solid var(--border);
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 0 28px;
+                position: sticky;
+                top: 0;
+                z-index: 99;
+            }
+
+            .topbar-title {
+                font-family: 'Syne', sans-serif;
+                font-weight: 700;
+                font-size: 1rem;
+                color: var(--text);
+            }
+
+            .topbar-user {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                color: var(--text-muted);
+                font-size: .875rem;
+            }
+
+            .topbar-avatar {
+                width: 34px; height: 34px;
+                border-radius: 50%;
+                background: var(--accent-dim);
+                border: 2px solid var(--accent);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: var(--accent);
+                font-weight: 700;
+                font-size: .8rem;
+            }
+
+            /* ── Page content ── */
+            .page-content { padding: 28px; flex: 1; }
+
+            /* ── Cards ── */
+            .card-dark {
+                background: var(--bg-card);
+                border: 1px solid var(--border);
+                border-radius: var(--radius);
+            }
+
+            .card-dark .card-header {
+                background: transparent;
+                border-bottom: 1px solid var(--border);
+                padding: 14px 20px;
+            }
+
+            .card-dark .card-body { color: var(--text); }
+
+            /* ── Formulários ── */
+            .form-control, .form-select {
+                background: rgba(255,255,255,.04);
+                border: 1px solid var(--border);
+                color: var(--text);
+                border-radius: 8px;
+            }
+
+            .form-control:focus, .form-select:focus {
+                background: rgba(255,255,255,.06);
+                border-color: var(--accent);
+                color: var(--text);
+                box-shadow: 0 0 0 3px var(--accent-dim);
+            }
+
+            .form-control::placeholder { color: var(--text-muted); }
+            .form-select option { background: #181c27; }
+            .form-label { color: var(--text); font-size: .875rem; font-weight: 500; }
+            .form-text  { color: var(--text-muted) !important; }
+
+            /* ── Tabela ── */
+            .table-dark {
+                --bs-table-bg: transparent;
+                --bs-table-hover-bg: rgba(240,165,0,.05);
+                --bs-table-border-color: var(--border);
+                color: var(--text);
+            }
+
+            .table-dark thead th {
+                color: var(--text-muted);
+                font-size: .72rem;
+                text-transform: uppercase;
+                letter-spacing: .07em;
+                font-weight: 500;
+                padding: 12px 16px;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .table-dark td { padding: 13px 16px; font-size: .875rem; border-color: var(--border); }
+
+            /* ── Badges ── */
+            .badge { font-size: .7rem; font-weight: 600; padding: 4px 10px; border-radius: 20px; }
+
+            .badge-ativo      { background: rgba(34,197,94,.15);   color: #22c55e; }
+            .badge-quitado    { background: rgba(56,189,248,.15);  color: #38bdf8; }
+            .badge-atrasado   { background: rgba(239,68,68,.15);   color: #ef4444; }
+            .badge-cancelado  { background: rgba(122,127,149,.15); color: #7a7f95; }
+            .badge-pendente   { background: rgba(245,158,11,.15);  color: #f59e0b; }
+            .badge-confirmado { background: rgba(34,197,94,.15);   color: #22c55e; }
+
+            /* ── Botões ── */
+            .btn-amber { background: var(--accent); color: #000; font-weight: 600; border: none; border-radius: 8px; }
+            .btn-amber:hover { background: #d4910a; color: #000; }
+
+            /* ── Utilitários ── */
+            .text-amber { color: var(--accent) !important; }
+            .bg-amber   { background: var(--accent) !important; }
+
+            /* ── Alertas dark ── */
+            .alert { border-radius: var(--radius); }
+
+            /* ── Logout btn ── */
+            .btn-logout {
+                display: flex; align-items: center; gap: 10px;
+                width: 100%; padding: 10px 14px;
+                background: transparent;
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                color: var(--text-muted);
+                font-size: .88rem;
+                cursor: pointer;
+                transition: background .15s, color .15s;
+            }
+
+            .btn-logout:hover { background: rgba(239,68,68,.1); color: #ef4444; border-color: rgba(239,68,68,.3); }
+        </style>
+
+        <th:block th:replace="${extraCss} ?: ~{}"></th:block>
+    </head>
+
+    <body>
+
+        <!-- ── SIDEBAR ── -->
+        <aside class="sidebar">
+
+            <a href="#" class="sidebar-brand">
+                <i class="bi bi-lightning-charge-fill"></i>
+                EmpréstimosApp
+            </a>
+
+            <!-- ADMIN -->
+            <nav sec:authorize="hasRole('ADMIN')">
+                <div class="sidebar-section">Principal</div>
+
+                <a th:href="@{/admin/dashboard}" class="nav-link"
+                   th:classappend="${paginaAtiva == 'dashboard'} ? ' active'">
+                    <i class="bi bi-grid-1x2-fill"></i> Dashboard
+                </a>
+
+                <a th:href="@{/admin/motoristas}" class="nav-link"
+                   th:classappend="${paginaAtiva == 'motoristas'} ? ' active'">
+                    <i class="bi bi-person-vcard-fill"></i> Motoristas
+                </a>
+
+                <a th:href="@{/admin/emprestimos}" class="nav-link"
+                   th:classappend="${paginaAtiva == 'emprestimos'} ? ' active'">
+                    <i class="bi bi-cash-stack"></i> Empréstimos
+                </a>
+
+                <div class="sidebar-section">Financeiro</div>
+
+                <a th:href="@{/admin/pagamentos}" class="nav-link"
+                   th:classappend="${paginaAtiva == 'pagamentos'} ? ' active'">
+                    <i class="bi bi-credit-card-fill"></i> Pagamentos
+                </a>
+
+                <a th:href="@{/admin/pagamentos/pendentes}" class="nav-link"
+                   th:classappend="${paginaAtiva == 'pendentes'} ? ' active'">
+                    <i class="bi bi-hourglass-split"></i> Pendentes
+                </a>
+
+                <a th:href="@{/admin/atrasos}" class="nav-link"
+                   th:classappend="${paginaAtiva == 'atrasos'} ? ' active'">
+                    <i class="bi bi-exclamation-triangle-fill"></i> Atrasos
+                </a>
+            </nav>
+
+            <!-- MOTORISTA -->
+            <nav sec:authorize="hasRole('MOTORISTA')">
+                <div class="sidebar-section">Minha Conta</div>
+
+                <a th:href="@{/motorista/dashboard}" class="nav-link"
+                   th:classappend="${paginaAtiva == 'dashboard'} ? ' active'">
+                    <i class="bi bi-grid-1x2-fill"></i> Dashboard
+                </a>
+
+                <a th:href="@{/motorista/minha-divida}" class="nav-link"
+                   th:classappend="${paginaAtiva == 'minha-divida'} ? ' active'">
+                    <i class="bi bi-wallet2"></i> Minha Dívida
+                </a>
+
+                <a th:href="@{/motorista/pagamentos}" class="nav-link"
+                   th:classappend="${paginaAtiva == 'pagamentos'} ? ' active'">
+                    <i class="bi bi-receipt"></i> Meus Pagamentos
+                </a>
+
+                <a th:href="@{/motorista/informar-pagamento}" class="nav-link"
+                   th:classappend="${paginaAtiva == 'informar'} ? ' active'">
+                    <i class="bi bi-send-fill"></i> Informar Pagamento
+                </a>
+            </nav>
+
+            <!-- Logout -->
+            <div style="margin-top: auto; padding-top: 24px;">
+                <form th:action="@{/logout}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <button type="submit" class="btn-logout">
+                        <i class="bi bi-box-arrow-left"></i> Sair
+                    </button>
+                </form>
+            </div>
+
+        </aside>
+
+        <!-- ── MAIN ── -->
+        <div class="main-wrapper">
+
+            <!-- Topbar -->
+            <header class="topbar">
+                <span class="topbar-title" th:text="${pageTitle ?: ''}"></span>
+                <div class="topbar-user">
+                    <span sec:authentication="name"></span>
+                    <div class="topbar-avatar">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Alertas -->
+            <div th:if="${successMsg != null or errorMsg != null}" class="px-4 pt-3">
+                <div th:if="${successMsg}"
+                     class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <span th:text="${successMsg}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                <div th:if="${errorMsg}"
+                     class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <span th:text="${errorMsg}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            </div>
+
+            <!-- Conteúdo -->
+            <main class="page-content">
+                <th:block th:replace="${content}"></th:block>
+            </main>
+
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <th:block th:replace="${extraJs} ?: ~{}"></th:block>
+
+    </body>
+</html>

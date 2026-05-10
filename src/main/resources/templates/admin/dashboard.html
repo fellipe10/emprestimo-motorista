@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+    <head><title>Dashboard</title></head>
+    <body th:replace="~{layout/base :: layout(~{::content}, ~{}, ~{})}">
+        <th:block th:fragment="content">
+            <div class="container-fluid">
+
+                <div class="mb-4">
+                    <h2 class="fw-bold mb-0 text-amber">Dashboard</h2>
+                    <small style="color:#9ba3b8">Visão geral do sistema</small>
+                </div>
+
+                <!-- Cards de resumo -->
+                <div class="row g-3 mb-4">
+                    <div class="col-6 col-lg-3">
+                        <div class="card card-dark h-100">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <span style="color:#c5cad8; font-size:.8rem; font-weight:500;">Motoristas Ativos</span>
+                                    <i class="bi bi-person-check fs-4 text-amber"></i>
+                                </div>
+                                <div class="fs-2 fw-bold text-amber" th:text="${resumo.motoristasAtivos}">0</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="card card-dark h-100">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <span style="color:#c5cad8; font-size:.8rem; font-weight:500;">Empréstimos Ativos</span>
+                                    <i class="bi bi-cash-stack fs-4 text-success"></i>
+                                </div>
+                                <div class="fs-2 fw-bold text-success" th:text="${resumo.emprestimosAtivos}">0</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="card card-dark h-100">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <span style="color:#c5cad8; font-size:.8rem; font-weight:500;">Em Atraso</span>
+                                    <i class="bi bi-exclamation-triangle fs-4 text-danger"></i>
+                                </div>
+                                <div class="fs-2 fw-bold text-danger" th:text="${resumo.emprestimosAtrasados}">0</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="card card-dark h-100">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <span style="color:#c5cad8; font-size:.8rem; font-weight:500;">Total a Receber</span>
+                                    <i class="bi bi-currency-dollar fs-4 text-warning"></i>
+                                </div>
+                                <div class="fs-2 fw-bold text-warning"
+                                     th:text="'R$ ' + ${#numbers.formatDecimal(resumo.totalAReceber, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alertas de ação rápida -->
+                <div class="row g-3 mb-4" th:if="${resumo.pagamentosPendentes > 0 or resumo.emprestimosAtrasados > 0}">
+                    <div class="col-md-6" th:if="${resumo.pagamentosPendentes > 0}">
+                        <div class="alert alert-warning d-flex align-items-center justify-content-between mb-0">
+                            <span>
+                                <i class="bi bi-hourglass-split me-2"></i>
+                                <strong th:text="${resumo.pagamentosPendentes}"></strong> pagamento(s) aguardando confirmação
+                            </span>
+                            <a href="/admin/pagamentos/pendentes" class="btn btn-warning btn-sm">Ver agora</a>
+                        </div>
+                    </div>
+                    <div class="col-md-6" th:if="${resumo.emprestimosAtrasados > 0}">
+                        <div class="alert alert-danger d-flex align-items-center justify-content-between mb-0">
+                            <span>
+                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                <strong th:text="${resumo.emprestimosAtrasados}"></strong> empréstimo(s) em atraso
+                            </span>
+                            <a href="/admin/atrasos" class="btn btn-danger btn-sm">Ver atrasos</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <!-- Empréstimos recentes -->
+                    <div class="col-lg-8">
+                        <div class="card card-dark">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <span class="fw-semibold"><i class="bi bi-clock-history me-2 text-amber"></i>Empréstimos Recentes</span>
+                                <a href="/admin/emprestimos" class="text-amber small">Ver todos →</a>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-dark table-hover align-middle mb-0 small">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Motorista</th>
+                                            <th>Início</th>
+                                            <th>Saldo</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="e : ${emprestimosRecentes}">
+                                            <td><a th:href="@{/admin/emprestimos/{id}(id=${e.id})}" class="text-amber" th:text="'#' + ${e.id}"></a></td>
+                                            <td th:text="${e.motorista.nome}"></td>
+                                            <td th:text="${#temporals.format(e.dataInicio, 'dd/MM/yyyy')}"></td>
+                                            <td th:text="'R$ ' + ${#numbers.formatDecimal(e.saldoDevedor, 1, 'POINT', 2, 'COMMA')}"></td>
+                                            <td>
+                                                <span th:classappend="${
+                                                    e.status.name() == 'ATIVO' ? 'badge-ativo' :
+                                                    e.status.name() == 'QUITADO' ? 'badge-quitado' :
+                                                    e.status.name() == 'ATRASADO' ? 'badge-atrasado' : 'badge-cancelado'
+                                                }" class="badge" th:text="${e.status.name()}"></span>
+                                            </td>
+                                        </tr>
+                                        <tr th:if="${#lists.isEmpty(emprestimosRecentes)}">
+                                            <td colspan="5" class="text-center py-3" style="color:#9ba3b8">Nenhum empréstimo encontrado.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Atrasos -->
+                    <div class="col-lg-4">
+                        <div class="card card-dark h-100">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <span class="fw-semibold text-danger"><i class="bi bi-exclamation-triangle me-1"></i>Atrasos</span>
+                                <a href="/admin/atrasos" class="text-danger small">Gerenciar →</a>
+                            </div>
+                            <div class="card-body p-0">
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item bg-transparent border-secondary py-3 px-3"
+                                        th:each="e : ${emprestimosAtrasados}">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <div class="fw-semibold small" th:text="${e.motorista.nome}"></div>
+                                                <div style="font-size:.75rem; color:#9ba3b8"
+                                                     th:text="'Desde ' + ${#temporals.format(e.dataInicio, 'dd/MM/yyyy')}"></div>
+                                            </div>
+                                            <span class="text-danger fw-bold small"
+                                                  th:text="'R$ ' + ${#numbers.formatDecimal(e.saldoDevedor, 1, 'POINT', 2, 'COMMA')}"></span>
+                                        </div>
+                                    </li>
+                                    <li class="list-group-item bg-transparent border-secondary text-center py-4"
+                                        style="color:#9ba3b8"
+                                        th:if="${#lists.isEmpty(emprestimosAtrasados)}">
+                                        <i class="bi bi-check-circle text-success d-block fs-4 mb-1"></i>
+                                        Nenhum atraso
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </th:block>
+    </body>
+</html>

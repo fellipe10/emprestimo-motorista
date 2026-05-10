@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+    <head><title>Meu Painel</title></head>
+    <body th:replace="~{layout/base :: layout(~{::content}, ~{}, ~{})}">
+        <th:block th:fragment="content">
+            <div class="container-fluid">
+
+                <!-- Sem cadastro -->
+                <div th:if="${semCadastro}" class="text-center py-5">
+                    <i class="bi bi-person-x fs-1 text-muted d-block mb-3"></i>
+                    <h4 class="text-muted">Cadastro não encontrado</h4>
+                    <p class="text-muted">Entre em contato com o administrador.</p>
+                </div>
+
+                <th:block th:unless="${semCadastro}">
+                    <div class="mb-4">
+                        <h2 class="fw-bold mb-0 text-amber">
+                            Olá, <span th:text="${motorista.nome.split(' ')[0]}">Motorista</span> 👋
+                        </h2>
+                        <small style="color:#9ba3b8">Acompanhe sua situação financeira</small>
+                    </div>
+
+                    <!-- Sem empréstimo ativo -->
+                    <div th:unless="${emprestimo}" class="card card-dark text-center py-5">
+                        <div class="card-body">
+                            <i class="bi bi-emoji-smile fs-1 text-success d-block mb-3"></i>
+                            <h4 class="text-success">Tudo quitado!</h4>
+                            <p style="color:#9ba3b8">Você não possui empréstimos ativos no momento.</p>
+                        </div>
+                    </div>
+
+                    <th:block th:if="${emprestimo}">
+
+                        <!-- Card saldo em destaque -->
+                        <div class="card card-dark mb-4" style="border-color: var(--accent)">
+                            <div class="card-body py-4">
+                                <div class="row align-items-center">
+                                    <div class="col-md-6">
+                                        <p style="color:#9ba3b8" class="mb-1 small">Saldo Devedor Atual</p>
+                                        <div class="display-5 fw-bold text-amber"
+                                             th:text="'R$ ' + ${#numbers.formatDecimal(emprestimo.saldoDevedor, 1, 'POINT', 2, 'COMMA')}">
+                                        </div>
+                                        <div class="mt-2 mb-2">
+                                            <div class="d-flex justify-content-between" style="font-size:0.75rem; color:#9ba3b8">
+                                                <span>Pago</span>
+                                                <span id="dash-pct">—</span>
+                                            </div>
+                                            <div class="progress mt-1" style="height:6px; background:#2a2a2a; border-radius:4px">
+                                                <div id="dash-bar" class="progress-bar" role="progressbar"
+                                                     style="width:0%; background:#28a745; border-radius:4px"></div>
+                                            </div>
+                                        </div>
+                                        <p class="mt-1 mb-0">
+                                <span th:classappend="${
+                                    emprestimo.status.name() == 'ATIVO'    ? 'badge-ativo' :
+                                    emprestimo.status.name() == 'ATRASADO' ? 'badge-atrasado' : 'badge-quitado'
+                                }" class="badge me-2" th:text="${emprestimo.status.name()}"></span>
+                                            <span style="color:#9ba3b8" class="small">
+                                    Empréstimo <span th:text="'#' + ${emprestimo.id}"></span>
+                                </span>
+                                        </p>
+                                    </div>
+                                    <div class="col-md-6 mt-3 mt-md-0">
+                                        <div class="row g-3">
+                                            <div class="col-6">
+                                                <div class="card card-dark text-center p-3">
+                                                    <div style="color:#9ba3b8" class="small mb-1">Diária</div>
+                                                    <div class="fw-bold text-amber"
+                                                         th:text="'R$ ' + ${#numbers.formatDecimal(emprestimo.valorDiaria, 1, 'POINT', 2, 'COMMA')}"></div>
+                                                </div>
+                                            </div>
+                                            <div class="col-6">
+                                                <div class="card card-dark text-center p-3">
+                                                    <div style="color:#9ba3b8" class="small mb-1">Pagar até</div>
+                                                    <div class="fw-bold"
+                                                         th:text="${#temporals.format(emprestimo.horarioLimitePagamento, 'HH:mm')}"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 mb-4">
+                            <a href="/motorista/informar-pagamento" class="btn btn-amber">
+                                <i class="bi bi-send me-1"></i>Informar Pagamento
+                            </a>
+                            <a href="/motorista/minha-divida" class="btn btn-outline-secondary">
+                                <i class="bi bi-bar-chart me-1"></i>Ver Detalhes
+                            </a>
+                        </div>
+
+                        <!-- Histórico recente -->
+                        <div class="card card-dark">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold">
+                        <i class="bi bi-clock-history me-2 text-amber"></i>Últimos Pagamentos
+                    </span>
+                                <a href="/motorista/pagamentos" class="text-amber small">Ver todos →</a>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-dark table-hover align-middle mb-0 small">
+                                    <thead>
+                                        <tr>
+                                            <th>Data</th>
+                                            <th>Valor</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="p, iter : ${historico}" th:if="${iter.index < 5}">
+                                            <td th:text="${#temporals.format(p.informadoEm, 'dd/MM/yyyy HH:mm')}"></td>
+                                            <td th:classappend="${p.status.name() == 'ACRESCIMO_ATRASO'} ? 'text-danger' : 'text-success'"
+                                                th:text="'R$ ' + ${#numbers.formatDecimal(p.valor.abs(), 1, 'POINT', 2, 'COMMA')}"></td>
+                                            <td>
+                                    <span th:classappend="${
+                                        p.status.name() == 'PAGAMENTO'        ? 'badge-pendente' :
+                                        p.status.name() == 'QUITACAO'         ? 'badge-quitado' :
+                                        p.status.name() == 'CANCELAMENTO'     ? 'badge-cancelado' :
+                                        p.status.name() == 'ACRESCIMO_ATRASO' ? 'badge-atrasado' : 'badge-confirmado'
+                                    }" class="badge" th:text="${p.status.name()}"></span>
+                                            </td>
+                                        </tr>
+                                        <tr th:if="${#lists.isEmpty(historico)}">
+                                            <td colspan="3" class="text-center py-3" style="color:#9ba3b8">
+                                                Nenhum pagamento registrado.
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </th:block>
+                </th:block>
+
+            </div>
+        </th:block>
+
+        <script th:if="${emprestimo}" th:inline="javascript">
+            (function () {
+                const valorEmprestado = [[${emprestimo.valorEmprestado}]];
+                const saldoDevedor    = [[${emprestimo.saldoDevedor}]];
+                const totalOriginal   = valorEmprestado * 1.44;
+                const pago            = totalOriginal - saldoDevedor;
+                const pct             = Math.max(0, Math.min(100, Math.round((pago / totalOriginal) * 100)));
+                document.getElementById('dash-pct').textContent = pct + '%';
+                document.getElementById('dash-bar').style.width = pct + '%';
+            })();
+        </script>
+    </body>
+</html>
