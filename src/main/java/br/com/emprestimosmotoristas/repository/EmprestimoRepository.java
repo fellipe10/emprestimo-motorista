@@ -12,11 +12,19 @@ import java.util.List;
 @Repository
 public interface EmprestimoRepository extends JpaRepository<Emprestimo, Long> {
     
+    List<Emprestimo> findAllByOrderByIdDesc();
+    
     List<Emprestimo> findAllByStatusIn(List<StatusEmprestimo> statuses);
+    
+    List<Emprestimo> findAllByStatusInOrderByIdDesc(List<StatusEmprestimo> statuses);
     
     List<Emprestimo> findAllByMotoristaIdAndStatusIn(Long motoristaId, List<StatusEmprestimo> statuses);
     
+    List<Emprestimo> findAllByMotoristaIdOrderByIdDesc(Long motoristaId);
+    
     long countByStatus(StatusEmprestimo status);
+    
+    long countByStatusIn(List<StatusEmprestimo> statuses);
     
     List<Emprestimo> findTop10ByOrderByDataInicioDesc();
     

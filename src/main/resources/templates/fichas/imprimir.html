@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="'Ficha nº ' + ${ficha.id} + ' – ' + ${ficha.nomeCompleto}">Ficha de Adesão</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&display=swap" rel="stylesheet"/>
+    <th:block th:replace="~{fichas/fragmentos :: estilos}"></th:block>
+    <style>
+        body { background: #e5e7eb; margin: 0; padding: 24px 12px; }
+        .barra { max-width: 900px; margin: 0 auto 16px; display: flex; gap: 8px; justify-content: space-between; align-items: center;
+                 font-family: 'DM Sans', Arial, sans-serif; }
+        .barra a, .barra button { font: inherit; font-size: 14px; padding: 8px 16px; border-radius: 8px; border: 1px solid #111;
+                                  background: #fff; color: #111; text-decoration: none; cursor: pointer; }
+        .barra button { background: #111; color: #fff; }
+        .ficha-doc { box-shadow: 0 4px 24px rgba(0,0,0,.12); }
+        @media print {
+            @page { size: A4; margin: 14mm; }
+            body { background: #fff; padding: 0; }
+            .barra { display: none; }
+            .ficha-doc { box-shadow: none; border-radius: 0; padding: 0; max-width: none; }
+            .ficha-doc h2 { break-after: avoid; }
+            .ficha-doc table.cartao { break-inside: avoid; }
+            .ficha-doc .assinatura-box { break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+    <div class="barra">
+        <a th:href="@{${voltarUrl}}">← Voltar</a>
+        <button type="button" onclick="window.print()">Imprimir / Salvar em PDF</button>
+    </div>
+
+    <div th:replace="~{fichas/fragmentos :: documento(${ficha}, ${parcelas}, ${integridadeOk}, ${usoInterno})}"></div>
+</body>
+</html>

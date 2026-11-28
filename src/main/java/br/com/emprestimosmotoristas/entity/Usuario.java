@@ -14,30 +14,31 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 public class Usuario {
-    
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    
+
     @Column(nullable = false, unique = true)
     private String username;
-    
+
     @Column(nullable = false)
     private String senha;
-    
+
     @Column(nullable = false)
     private String nome;
-    
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private PerfilUsuario perfil;
-    
+
+    @Builder.Default
     @Column(nullable = false)
     private boolean ativo = true;
-    
+
     @Column(name = "criado_em")
     private LocalDateTime criadoEm;
-    
+
     @PrePersist
     public void prePersist() {
         this.criadoEm = LocalDateTime.now();

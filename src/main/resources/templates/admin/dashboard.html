@@ -60,14 +60,23 @@
                 </div>
 
                 <!-- Alertas de ação rápida -->
-                <div class="row g-3 mb-4" th:if="${resumo.pagamentosPendentes > 0 or resumo.emprestimosAtrasados > 0}">
+                <div class="row g-3 mb-4" th:if="${resumo.pagamentosPendentes > 0 or resumo.emprestimosAtrasados > 0 or resumo.fichasEmAnalise > 0}">
+                    <div class="col-md-6" th:if="${resumo.fichasEmAnalise > 0}">
+                        <div class="alert alert-info d-flex align-items-center justify-content-between mb-0">
+                            <span>
+                                <i class="bi bi-file-earmark-text me-2"></i>
+                                <strong th:text="${resumo.fichasEmAnalise}"></strong> ficha(s) assinada(s) aguardando análise
+                            </span>
+                            <a th:href="@{/admin/fichas(status='EM_ANALISE')}" class="btn btn-info btn-sm">Analisar</a>
+                        </div>
+                    </div>
                     <div class="col-md-6" th:if="${resumo.pagamentosPendentes > 0}">
                         <div class="alert alert-warning d-flex align-items-center justify-content-between mb-0">
                             <span>
                                 <i class="bi bi-hourglass-split me-2"></i>
                                 <strong th:text="${resumo.pagamentosPendentes}"></strong> pagamento(s) aguardando confirmação
                             </span>
-                            <a href="/admin/pagamentos/pendentes" class="btn btn-warning btn-sm">Ver agora</a>
+                            <a th:href="@{/admin/pagamentos/pendentes}" class="btn btn-warning btn-sm">Ver agora</a>
                         </div>
                     </div>
                     <div class="col-md-6" th:if="${resumo.emprestimosAtrasados > 0}">
@@ -76,7 +85,7 @@
                                 <i class="bi bi-exclamation-triangle me-2"></i>
                                 <strong th:text="${resumo.emprestimosAtrasados}"></strong> empréstimo(s) em atraso
                             </span>
-                            <a href="/admin/atrasos" class="btn btn-danger btn-sm">Ver atrasos</a>
+                            <a th:href="@{/admin/atrasos}" class="btn btn-danger btn-sm">Ver atrasos</a>
                         </div>
                     </div>
                 </div>
@@ -87,7 +96,7 @@
                         <div class="card card-dark">
                             <div class="card-header d-flex justify-content-between align-items-center">
                                 <span class="fw-semibold"><i class="bi bi-clock-history me-2 text-amber"></i>Empréstimos Recentes</span>
-                                <a href="/admin/emprestimos" class="text-amber small">Ver todos →</a>
+                                <a th:href="@{/admin/emprestimos}" class="text-amber small">Ver todos →</a>
                             </div>
                             <div class="table-responsive">
                                 <table class="table table-dark table-hover align-middle mb-0 small">
@@ -95,7 +104,7 @@
                                         <tr>
                                             <th>#</th>
                                             <th>Motorista</th>
-                                            <th>Início</th>
+                                            <th>Liberação</th>
                                             <th>Saldo</th>
                                             <th>Status</th>
                                         </tr>
@@ -107,11 +116,7 @@
                                             <td th:text="${#temporals.format(e.dataInicio, 'dd/MM/yyyy')}"></td>
                                             <td th:text="'R$ ' + ${#numbers.formatDecimal(e.saldoDevedor, 1, 'POINT', 2, 'COMMA')}"></td>
                                             <td>
-                                                <span th:classappend="${
-                                                    e.status.name() == 'ATIVO' ? 'badge-ativo' :
-                                                    e.status.name() == 'QUITADO' ? 'badge-quitado' :
-                                                    e.status.name() == 'ATRASADO' ? 'badge-atrasado' : 'badge-cancelado'
-                                                }" class="badge" th:text="${e.status.name()}"></span>
+                                                <span th:classappend="${e.badgeClass}" class="badge" th:text="${e.descricaoStatus}"></span>
                                             </td>
                                         </tr>
                                         <tr th:if="${#lists.isEmpty(emprestimosRecentes)}">
@@ -128,7 +133,7 @@
                         <div class="card card-dark h-100">
                             <div class="card-header d-flex justify-content-between align-items-center">
                                 <span class="fw-semibold text-danger"><i class="bi bi-exclamation-triangle me-1"></i>Atrasos</span>
-                                <a href="/admin/atrasos" class="text-danger small">Gerenciar →</a>
+                                <a th:href="@{/admin/atrasos}" class="text-danger small">Gerenciar →</a>
                             </div>
                             <div class="card-body p-0">
                                 <ul class="list-group list-group-flush">
@@ -138,7 +143,7 @@
                                             <div>
                                                 <div class="fw-semibold small" th:text="${e.motorista.nome}"></div>
                                                 <div style="font-size:.75rem; color:#9ba3b8"
-                                                     th:text="'Desde ' + ${#temporals.format(e.dataInicio, 'dd/MM/yyyy')}"></div>
+                                                     th:text="${e.descricaoStatus} + ' · liberado em ' + ${#temporals.format(e.dataInicio, 'dd/MM/yyyy')}"></div>
                                             </div>
                                             <span class="text-danger fw-bold small"
                                                   th:text="'R$ ' + ${#numbers.formatDecimal(e.saldoDevedor, 1, 'POINT', 2, 'COMMA')}"></span>

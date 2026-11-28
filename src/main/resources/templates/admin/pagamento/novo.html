@@ -9,7 +9,7 @@
                         <div class="col-lg-6">
 
                             <div class="d-flex align-items-center mb-4 gap-3">
-                                <a href="/admin/pagamentos/pendentes" class="btn btn-outline-secondary btn-sm">
+                                <a th:href="@{/admin/pagamentos/pendentes}" class="btn btn-outline-secondary btn-sm">
                                     <i class="bi bi-arrow-left"></i>
                                 </a>
                                 <div>
@@ -20,7 +20,7 @@
 
                             <div class="card card-dark">
                                 <div class="card-body">
-                                    <form action="/admin/pagamentos/novo" method="post">
+                                    <form th:action="@{/admin/pagamentos/novo}" method="post" enctype="multipart/form-data">
                                         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
 
                                         <div class="mb-3">
@@ -31,7 +31,8 @@
                                                 <option th:each="e : ${emprestimos}"
                                                         th:value="${e.id}"
                                                         th:text="${e.motorista.nome + ' — #' + e.id + ' — Saldo: R$ ' + #numbers.formatDecimal(e.saldoDevedor, 1, 'POINT', 2, 'COMMA')}"
-                                                        th:attr="data-saldo=${e.saldoDevedor}">
+                                                        th:attr="data-saldo=${e.saldoDevedor}"
+                                                        th:selected="${emprestimo != null and e.id == emprestimo.id}">
                                                 </option>
                                             </select>
                                         </div>
@@ -58,6 +59,13 @@
                                                    readonly placeholder="—"/>
                                         </div>
 
+                                        <div class="mb-3">
+                                            <label class="form-label">Comprovante <span class="text-muted fw-normal">(opcional)</span></label>
+                                            <input type="file" name="comprovante" class="form-control"
+                                                   accept="image/jpeg,image/png,application/pdf,.jpg,.jpeg,.png,.pdf"/>
+                                            <div class="form-text">JPG, PNG ou PDF, até 5 MB.</div>
+                                        </div>
+
                                         <div class="mb-4">
                                             <label class="form-label">Observação</label>
                                             <textarea name="observacao" class="form-control form-control-dark" rows="2"
@@ -68,7 +76,7 @@
                                             <button type="submit" class="btn btn-amber">
                                                 <i class="bi bi-floppy me-1"></i>Registrar
                                             </button>
-                                            <a href="/admin/pagamento/pendentes" class="btn btn-outline-secondary">Cancelar</a>
+                                            <a th:href="@{/admin/pagamentos/pendentes}" class="btn btn-outline-secondary">Cancelar</a>
                                         </div>
                                     </form>
                                 </div>
@@ -89,6 +97,12 @@
                                                                       : '—';
                         calcularSaldoApos();
                     }
+
+                    // Se veio com empréstimo pré-selecionado (link do detalhe), já mostra o saldo
+                    document.addEventListener('DOMContentLoaded', () => {
+                        const sel = document.getElementById('selectEmprestimo');
+                        if (sel && sel.value) preencherSaldo(sel);
+                    });
 
                     function calcularSaldoApos() {
                         const valor = parseFloat(document.getElementById('valorInput').value || 0);

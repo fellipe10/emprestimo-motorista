@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+    <head><title>Ficha de Adesão</title></head>
+    <body th:replace="~{layout/base :: layout(~{::content}, ~{::extraCss}, ~{})}">
+        <th:block th:fragment="extraCss">
+            <th:block th:replace="~{fichas/fragmentos :: estilos}"></th:block>
+        </th:block>
+
+        <th:block th:fragment="content">
+            <div class="container-fluid">
+
+                <!-- Cabeçalho -->
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+                    <div class="d-flex align-items-center gap-3">
+                        <a th:href="@{/motorista/fichas}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i></a>
+                        <div>
+                            <h2 class="fw-bold mb-0 text-amber">
+                                Ficha nº <span th:text="${ficha.id}"></span>
+                                <span class="badge align-middle ms-2" th:classappend="${ficha.badgeClass}" th:text="${ficha.descricaoStatus}"></span>
+                            </h2>
+                            <small style="color:#9ba3b8">Ficha de Cadastro e Termo de Adesão – Empréstimo</small>
+                        </div>
+                    </div>
+                    <a th:href="@{/motorista/fichas/{id}/imprimir(id=${ficha.id})}" target="_blank" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-printer me-1"></i>Imprimir / PDF
+                    </a>
+                </div>
+
+                <!-- Avisos de status -->
+                <div th:if="${ficha.status.name() == 'RASCUNHO' and ficha.motivoReprovacao != null}" class="alert alert-warning">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i><span th:text="${ficha.motivoReprovacao}"></span>
+                </div>
+                <div th:if="${ficha.status.name() == 'EM_ANALISE'}" class="alert alert-info">
+                    <i class="bi bi-hourglass-split me-1"></i>
+                    Ficha assinada e enviada. Aguarde a análise do administrador.
+                </div>
+                <div th:if="${ficha.status.name() == 'REPROVADA'}" class="alert alert-danger">
+                    <i class="bi bi-x-circle me-1"></i><b>Ficha reprovada.</b>
+                    Motivo: <span th:text="${ficha.motivoReprovacao}"></span>
+                </div>
+                <div th:if="${ficha.status.name() == 'APROVADA'}" class="alert alert-success d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-check-circle me-1"></i><b>Aprovada!</b> Seu empréstimo foi liberado.</span>
+                    <a th:href="@{/motorista/minha-divida}" class="btn btn-success btn-sm">Ver parcelas</a>
+                </div>
+
+                <div class="row g-4">
+
+                    <!-- Coluna de ações (só em rascunho) -->
+                    <div class="col-xl-5 order-xl-2" th:if="${ficha.editavel}">
+
+                        <!-- 1. Dados -->
+                        <div class="card card-dark mb-4">
+                            <div class="card-header"><span class="fw-semibold"><i class="bi bi-person me-2 text-amber"></i>1. Confira seus dados</span></div>
+                            <div class="card-body">
+                                <form th:action="@{/motorista/fichas/{id}/salvar(id=${ficha.id})}" method="post" class="d-flex flex-column gap-3">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                    <div>
+                                        <label class="form-label">Nome completo</label>
+                                        <input type="text" name="nomeCompleto" class="form-control" th:value="${ficha.nomeCompleto}" required/>
+                                    </div>
+                                    <div class="row g-2">
+                                        <div class="col-6">
+                                            <label class="form-label">CPF</label>
+                                            <input type="text" class="form-control" th:value="${ficha.cpf}" disabled/>
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="form-label">RG ou CNH</label>
+                                            <input type="text" name="rgCnh" class="form-control" th:value="${ficha.rgCnh}" required/>
+                                        </div>
+                                    </div>
+                                    <div class="row g-2">
+                                        <div class="col-6">
+                                            <label class="form-label">Celular/WhatsApp</label>
+                                            <input type="text" name="celular" class="form-control" th:value="${ficha.celular}" required/>
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="form-label">Chave PIX (recebimento)</label>
+                                            <input type="text" name="chavePixRecebimento" class="form-control" th:value="${ficha.chavePixRecebimento}" required/>
+                                        </div>
+                                    </div>
+                                    <div class="row g-2">
+                                        <div class="col-7">
+                                            <label class="form-label">Modelo/Ano do carro</label>
+                                            <input type="text" name="modeloAnoVeiculo" class="form-control" th:value="${ficha.modeloAnoVeiculo}"
+                                                   placeholder="Ex: Onix 2021" required/>
+                                        </div>
+                                        <div class="col-5">
+                                            <label class="form-label">Placa</label>
+                                            <input type="text" name="placa" class="form-control" th:value="${ficha.placa}" maxlength="10" required/>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="form-label">Local (cidade) da assinatura</label>
+                                        <input type="text" name="localAssinatura" class="form-control" th:value="${ficha.localAssinatura}" required/>
+                                    </div>
+                                    <button type="submit" class="btn btn-outline-light"><i class="bi bi-floppy me-1"></i>Salvar dados</button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- 2. Aceite -->
+                        <div class="card card-dark mb-4" style="border-color: var(--accent)">
+                            <div class="card-header"><span class="fw-semibold"><i class="bi bi-pen me-2 text-amber"></i>2. Assinar (aceite eletrônico)</span></div>
+                            <div class="card-body">
+                                <div th:if="${!#lists.isEmpty(pendencias)}" class="alert alert-warning small">
+                                    <b>Antes de assinar, complete:</b>
+                                    <ul class="mb-0 mt-1"><li th:each="p : ${pendencias}" th:text="${p}"></li></ul>
+                                </div>
+
+                                <p class="small" style="color:#c5cad8">
+                                    Leia a ficha ao lado com atenção. Ao assinar, você confirma com a sua senha e o sistema registra
+                                    data, hora, IP e uma impressão digital (hash) do documento. Depois disso a ficha não pode mais ser alterada.
+                                </p>
+
+                                <form th:action="@{/motorista/fichas/{id}/aceitar(id=${ficha.id})}" method="post">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input" type="checkbox" name="concordo" value="true" id="concordo" required/>
+                                        <label class="form-check-label small" for="concordo" th:text="${declaracao}"></label>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Confirme com sua senha de acesso</label>
+                                        <input type="password" name="senha" class="form-control" autocomplete="current-password" required/>
+                                    </div>
+                                    <div class="d-grid">
+                                        <button type="submit" class="btn btn-amber btn-lg" th:disabled="${!#lists.isEmpty(pendencias)}">
+                                            <i class="bi bi-pen me-1"></i>Assinar e enviar para análise
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <form th:action="@{/motorista/fichas/{id}/cancelar(id=${ficha.id})}" method="post" class="text-end">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <button type="submit" class="btn btn-link text-danger btn-sm" onclick="return confirm('Cancelar esta solicitação?')">
+                                Cancelar solicitação
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Documento -->
+                    <div th:classappend="${ficha.editavel} ? 'col-xl-7 order-xl-1' : 'col-12'">
+                        <div th:replace="~{fichas/fragmentos :: documento(${ficha}, ${parcelas}, ${integridadeOk}, false)}"></div>
+                    </div>
+                </div>
+
+            </div>
+        </th:block>
+    </body>
+</html>

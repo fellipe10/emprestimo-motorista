@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+    <head><title>Ficha de Adesão</title></head>
+    <body th:replace="~{layout/base :: layout(~{::content}, ~{::extraCss}, ~{})}">
+        <th:block th:fragment="extraCss">
+            <th:block th:replace="~{fichas/fragmentos :: estilos}"></th:block>
+        </th:block>
+
+        <th:block th:fragment="content">
+            <div class="container-fluid">
+
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+                    <div class="d-flex align-items-center gap-3">
+                        <a th:href="@{/admin/fichas}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i></a>
+                        <div>
+                            <h2 class="fw-bold mb-0 text-amber">
+                                Ficha nº <span th:text="${ficha.id}"></span>
+                                <span class="badge align-middle ms-2" th:classappend="${ficha.badgeClass}" th:text="${ficha.descricaoStatus}"></span>
+                            </h2>
+                            <small style="color:#9ba3b8" th:text="${ficha.nomeCompleto} + ' — CPF ' + ${ficha.cpf}"></small>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a th:if="${ficha.emprestimo != null}" th:href="@{/admin/emprestimos/{id}(id=${ficha.emprestimo.id})}" class="btn btn-sm btn-amber">
+                            <i class="bi bi-cash-stack me-1"></i>Empréstimo #<span th:text="${ficha.emprestimo.id}"></span>
+                        </a>
+                        <a th:href="@{/admin/fichas/{id}/imprimir(id=${ficha.id})}" target="_blank" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-printer me-1"></i>Imprimir / PDF
+                        </a>
+                    </div>
+                </div>
+
+                <div th:if="${ficha.motivoReprovacao != null and ficha.status.name() != 'APROVADA'}"
+                     class="alert" th:classappend="${ficha.status.name() == 'REPROVADA'} ? 'alert-danger' : 'alert-warning'">
+                    <i class="bi bi-info-circle me-1"></i><span th:text="${ficha.motivoReprovacao}"></span>
+                </div>
+                <div th:if="${ficha.status.name() == 'RASCUNHO'}" class="alert alert-secondary small">
+                    <i class="bi bi-hourglass me-1"></i>Aguardando o motorista conferir os dados e assinar.
+                    <span th:if="${!#lists.isEmpty(pendencias)}">Faltando: <span th:text="${#strings.listJoin(pendencias, '; ')}"></span>.</span>
+                </div>
+
+                <div class="row g-4">
+                    <!-- Documento -->
+                    <div class="col-xl-7">
+                        <div th:replace="~{fichas/fragmentos :: documento(${ficha}, ${parcelas}, ${integridadeOk}, true)}"></div>
+                    </div>
+
+                    <!-- Ações -->
+                    <div class="col-xl-5">
+
+                        <!-- Assinatura -->
+                        <div class="card card-dark mb-4" th:if="${ficha.assinada}">
+                            <div class="card-header"><span class="fw-semibold"><i class="bi bi-shield-check me-2 text-amber"></i>Assinatura eletrônica</span></div>
+                            <div class="card-body small">
+                                <div class="mb-2">
+                                    <span th:if="${integridadeOk}" class="badge badge-confirmado">Integridade OK</span>
+                                    <span th:unless="${integridadeOk}" class="badge badge-atrasado">Integridade inválida</span>
+                                </div>
+                                <dl class="row mb-0">
+                                    <dt class="col-4" style="color:#9ba3b8">Data/hora</dt>
+                                    <dd class="col-8" th:text="${#temporals.format(ficha.aceiteEm, 'dd/MM/yyyy HH:mm:ss')}"></dd>
+                                    <dt class="col-4" style="color:#9ba3b8">Usuário</dt>
+                                    <dd class="col-8" th:text="${ficha.aceiteUsuario != null ? ficha.aceiteUsuario.username : ''}"></dd>
+                                    <dt class="col-4" style="color:#9ba3b8">IP</dt>
+                                    <dd class="col-8" th:text="${ficha.aceiteIp}"></dd>
+                                    <dt class="col-4" style="color:#9ba3b8">Navegador</dt>
+                                    <dd class="col-8" style="word-break:break-word" th:text="${ficha.aceiteUserAgent}"></dd>
+                                    <dt class="col-4" style="color:#9ba3b8">SHA-256</dt>
+                                    <dd class="col-8 font-monospace" style="word-break:break-all; font-size:.72rem" th:text="${ficha.aceiteHash}"></dd>
+                                </dl>
+                            </div>
+                        </div>
+
+                        <!-- Aprovar -->
+                        <div class="card card-dark mb-4" th:if="${ficha.status.name() == 'EM_ANALISE'}" style="border-color: var(--success)">
+                            <div class="card-header"><span class="fw-semibold text-success"><i class="bi bi-check-circle me-2"></i>Aprovar e liberar</span></div>
+                            <div class="card-body">
+                                <form th:action="@{/admin/fichas/{id}/aprovar(id=${ficha.id})}" method="post">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                    <div class="row g-2 mb-2">
+                                        <div class="col-6">
+                                            <label class="form-label">Data de liberação</label>
+                                            <input type="date" name="dataLiberacao" id="dataLiberacao" class="form-control" th:value="${hoje}" required/>
+                                        </div>
+                                        <div class="col-6">
+                                            <label class="form-label">Data da 1ª parcela</label>
+                                            <input type="date" name="dataPrimeiraParcela" id="dataPrimeira" class="form-control" th:value="${amanha}" required/>
+                                        </div>
+                                    </div>
+                                    <div class="small mb-3" style="color:#c5cad8">
+                                        Última (<span th:text="${ficha.quantidadeParcelas}"></span>ª) parcela em <b id="dataUltima">—</b>.
+                                        Serão geradas <b th:text="${ficha.quantidadeParcelas}"></b> parcelas diárias de
+                                        <b th:text="'R$ ' + ${#numbers.formatDecimal(ficha.valorParcela, 1, 'POINT', 2, 'COMMA')}"></b>.
+                                    </div>
+                                    <button type="submit" class="btn btn-success w-100" th:disabled="${!integridadeOk}"
+                                            onclick="return confirm('Aprovar a ficha e criar o empréstimo?')">
+                                        <i class="bi bi-check-lg me-1"></i>Aprovar e criar empréstimo
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Devolver / Reprovar -->
+                        <div class="card card-dark mb-4" th:if="${ficha.status.name() == 'EM_ANALISE'}">
+                            <div class="card-header"><span class="fw-semibold"><i class="bi bi-arrow-counterclockwise me-2 text-amber"></i>Devolver ou reprovar</span></div>
+                            <div class="card-body">
+                                <form th:action="@{/admin/fichas/{id}/devolver(id=${ficha.id})}" method="post" class="mb-3">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                    <label class="form-label">Devolver para correção (anula a assinatura)</label>
+                                    <textarea name="motivo" class="form-control mb-2" rows="2" placeholder="O que o motorista precisa corrigir?" required></textarea>
+                                    <button class="btn btn-outline-warning btn-sm w-100">Devolver ao motorista</button>
+                                </form>
+                                <form th:action="@{/admin/fichas/{id}/reprovar(id=${ficha.id})}" method="post">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                    <label class="form-label">Reprovar</label>
+                                    <textarea name="motivo" class="form-control mb-2" rows="2" placeholder="Motivo da reprovação" required></textarea>
+                                    <button class="btn btn-outline-danger btn-sm w-100" onclick="return confirm('Reprovar esta ficha?')">Reprovar</button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Condições (editáveis pelo admin) -->
+                        <div class="card card-dark mb-4" th:if="${ficha.status.name() == 'RASCUNHO' or ficha.status.name() == 'EM_ANALISE'}">
+                            <div class="card-header"><span class="fw-semibold"><i class="bi bi-sliders me-2 text-amber"></i>Condições do crédito</span></div>
+                            <div class="card-body">
+                                <div th:if="${ficha.assinada}" class="alert alert-warning small py-2">
+                                    Alterar qualquer condição anula a assinatura: a ficha volta para o motorista assinar de novo.
+                                </div>
+                                <form th:action="@{/admin/fichas/{id}/condicoes(id=${ficha.id})}" method="post" class="row g-2">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                    <div class="col-6">
+                                        <label class="form-label">Valor do empréstimo</label>
+                                        <input type="number" step="0.01" min="0.01" name="valorEmprestimo" class="form-control" th:value="${ficha.valorEmprestimo}" required/>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label">Qtd. de parcelas</label>
+                                        <input type="number" min="1" max="365" name="quantidadeParcelas" class="form-control" th:value="${ficha.quantidadeParcelas}" required/>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label">Valor da parcela</label>
+                                        <input type="number" step="0.01" min="0.01" name="valorParcela" class="form-control" th:value="${ficha.valorParcela}" required/>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label">Horário limite</label>
+                                        <input type="time" name="horarioLimite" class="form-control" th:value="${#temporals.format(ficha.horarioLimite, 'HH:mm')}" required/>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label">Multa por dia</label>
+                                        <input type="number" step="0.01" min="0" name="multaDiaria" class="form-control" th:value="${ficha.multaDiaria}" required/>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label">Vence tudo após (dias)</label>
+                                        <input type="number" min="1" name="diasVencimentoAntecipado" class="form-control" th:value="${ficha.diasVencimentoAntecipado}" required/>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Chave PIX para pagamento das parcelas</label>
+                                        <input type="text" name="chavePixPagamento" class="form-control" th:value="${ficha.chavePixPagamento}"/>
+                                    </div>
+                                    <div class="col-12">
+                                        <button class="btn btn-outline-light w-100"><i class="bi bi-floppy me-1"></i>Salvar condições</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Análise -->
+                        <div class="card card-dark" th:if="${ficha.analisadoEm != null}">
+                            <div class="card-body small" style="color:#c5cad8">
+                                Última análise por <b th:text="${ficha.analisadoPor != null ? ficha.analisadoPor.nome : '—'}"></b>
+                                em <span th:text="${#temporals.format(ficha.analisadoEm, 'dd/MM/yyyy HH:mm')}"></span>.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <script th:inline="javascript">
+                (function () {
+                    const qtd = /*[[${ficha.quantidadeParcelas}]]*/ 20;
+                    const campo = document.getElementById('dataPrimeira');
+                    const alvo = document.getElementById('dataUltima');
+                    if (!campo || !alvo) return;
+                    function atualizar() {
+                        if (!campo.value) { alvo.textContent = '—'; return; }
+                        const d = new Date(campo.value + 'T12:00:00');
+                        d.setDate(d.getDate() + qtd - 1);
+                        alvo.textContent = d.toLocaleDateString('pt-BR');
+                    }
+                    campo.addEventListener('change', atualizar);
+                    atualizar();
+                })();
+            </script>
+        </th:block>
+    </body>
+</html>

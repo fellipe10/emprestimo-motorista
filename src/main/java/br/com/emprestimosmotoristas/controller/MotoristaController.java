@@ -14,9 +14,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/admin/motoristas")
 @RequiredArgsConstructor
 public class MotoristaController {
-    
+
     private final MotoristaService motoristaService;
-    
+
     @GetMapping
     public String listar(Model model) {
         model.addAttribute("motoristas", motoristaService.listarTodos());
@@ -24,16 +24,13 @@ public class MotoristaController {
         model.addAttribute("paginaAtiva", "motoristas");
         return "admin/motoristas/lista";
     }
-    
+
     @GetMapping("/novo")
     public String formNovo(Model model) {
-        model.addAttribute("motorista", new Motorista());
-        model.addAttribute("pageTitle", "Novo Motorista");
-        model.addAttribute("paginaAtiva", "motoristas");
-        model.addAttribute("editando", false);
+        prepararForm(model, new Motorista(), false);
         return "admin/motoristas/form";
     }
-    
+
     @PostMapping("/novo")
     public String salvar(
             @Valid @ModelAttribute("motorista") Motorista motorista,
@@ -41,36 +38,29 @@ public class MotoristaController {
             @RequestParam(required = false) String senhaAcesso,
             Model model,
             RedirectAttributes redirect) {
-        
+
         if (result.hasErrors()) {
-            model.addAttribute("pageTitle", "Novo Motorista");
-            model.addAttribute("paginaAtiva", "motoristas");
-            model.addAttribute("editando", false);
+            prepararForm(model, motorista, false);
             return "admin/motoristas/form";
         }
-        
+
         try {
             motoristaService.salvar(motorista, senhaAcesso);
             redirect.addFlashAttribute("successMsg", "Motorista cadastrado com sucesso!");
             return "redirect:/admin/motoristas";
         } catch (RuntimeException e) {
             model.addAttribute("errorMsg", e.getMessage());
-            model.addAttribute("pageTitle", "Novo Motorista");
-            model.addAttribute("paginaAtiva", "motoristas");
-            model.addAttribute("editando", false);
+            prepararForm(model, motorista, false);
             return "admin/motoristas/form";
         }
     }
-    
+
     @GetMapping("/{id}/editar")
     public String formEditar(@PathVariable Long id, Model model) {
-        model.addAttribute("motorista", motoristaService.buscarPorId(id));
-        model.addAttribute("pageTitle", "Editar Motorista");
-        model.addAttribute("paginaAtiva", "motoristas");
-        model.addAttribute("editando", true);
+        prepararForm(model, motoristaService.buscarPorId(id), true);
         return "admin/motoristas/form";
     }
-    
+
     @PostMapping("/{id}/editar")
     public String atualizar(
             @PathVariable Long id,
@@ -78,23 +68,38 @@ public class MotoristaController {
             BindingResult result,
             Model model,
             RedirectAttributes redirect) {
-        
+
         if (result.hasErrors()) {
-            model.addAttribute("pageTitle", "Editar Motorista");
-            model.addAttribute("paginaAtiva", "motoristas");
-            model.addAttribute("editando", true);
+            // O id vem da URL: sem isso a action do formulário ficava sem id ao reexibir
+            motorista.setId(id);
+            prepararForm(model, motorista, true);
             return "admin/motoristas/form";
         }
-        
-        motoristaService.atualizar(id, motorista);
-        redirect.addFlashAttribute("successMsg", "Motorista atualizado com sucesso!");
-        return "redirect:/admin/motoristas";
+
+        try {
+            motoristaService.atualizar(id, motorista);
+            redirect.addFlashAttribute("successMsg", "Motorista atualizado com sucesso!");
+            return "redirect:/admin/motoristas";
+        } catch (RuntimeException e) {
+            motorista.setId(id);
+            model.addAttribute("errorMsg", e.getMessage());
+            prepararForm(model, motorista, true);
+            return "admin/motoristas/form";
+        }
     }
-    
+
     @PostMapping("/{id}/alternar-ativo")
     public String alternarAtivo(@PathVariable Long id, RedirectAttributes redirect) {
         motoristaService.alternarAtivo(id);
         redirect.addFlashAttribute("successMsg", "Status do motorista atualizado!");
         return "redirect:/admin/motoristas";
+    }
+
+    private void prepararForm(Model model, Motorista motorista, boolean editando) {
+        model.addAttribute("motorista", motorista);
+        model.addAttribute("pageTitle", editando ? "Editar Motorista" : "Novo Motorista");
+        model.addAttribute("paginaAtiva", "motoristas");
+        model.addAttribute("editando", editando);
+        model.addAttribute("senhaMinima", MotoristaService.SENHA_MINIMA);
     }
 }

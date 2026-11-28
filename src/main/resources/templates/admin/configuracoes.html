@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+    <head><title>Configurações</title></head>
+    <body th:replace="~{layout/base :: layout(~{::content}, ~{}, ~{})}">
+        <th:block th:fragment="content">
+            <div class="container-fluid">
+
+                <div class="mb-4">
+                    <h2 class="fw-bold mb-0 text-amber"><i class="bi bi-gear-fill me-2"></i>Configurações</h2>
+                    <small style="color:#9ba3b8">Ajustes do sistema que valem para todos os motoristas.</small>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-lg-7">
+                        <div class="card card-dark">
+                            <div class="card-header">
+                                <span class="fw-semibold"><i class="bi bi-qr-code me-2 text-amber"></i>Chave PIX para pagamento das parcelas</span>
+                            </div>
+                            <div class="card-body">
+
+                                <p class="mb-3" style="color:#9ba3b8">
+                                    É a chave em que os motoristas pagam. Aparece na ficha de adesão,
+                                    em "Minha Dívida" e no detalhe do empréstimo.
+                                </p>
+
+                                <div class="mb-3">
+                                    <span style="color:#9ba3b8">Chave atual:</span>
+                                    <span class="fw-bold ms-1" th:if="${!#strings.isEmpty(chaveAtual)}" th:text="${chaveAtual}"></span>
+                                    <span class="badge bg-danger ms-1" th:if="${#strings.isEmpty(chaveAtual)}">Não configurada</span>
+                                    <div class="small mt-1" style="color:#9ba3b8" th:if="${config.atualizadoEm != null}">
+                                        Alterada em <span th:text="${#temporals.format(config.atualizadoEm, 'dd/MM/yyyy HH:mm')}"></span>
+                                        por <span th:text="${config.atualizadoPor}"></span>
+                                    </div>
+                                </div>
+
+                                <form th:action="@{/admin/configuracoes/chave-pix}" method="post">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Nova chave PIX</label>
+                                        <input type="text" name="chavePixPagamento" class="form-control" required
+                                               th:value="${chaveAtual}" th:maxlength="${tamanhoMaximo}"
+                                               placeholder="CPF, CNPJ, e-mail, celular ou chave aleatória"/>
+                                    </div>
+
+                                    <div class="form-check mb-3">
+                                        <input class="form-check-input" type="checkbox" name="aplicarNosEmAberto" value="true" id="aplicarNosEmAberto"/>
+                                        <label class="form-check-label" for="aplicarNosEmAberto">
+                                            Trocar também nos empréstimos em aberto (ativos, atrasados e vencidos)
+                                        </label>
+                                        <div class="small mt-1" style="color:#9ba3b8" th:if="${emAbertoComChaveDiferente > 0}">
+                                            <i class="bi bi-info-circle me-1"></i>
+                                            <span th:text="${emAbertoComChaveDiferente}"></span> empréstimo(s) em aberto estão com outra chave.
+                                        </div>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-warning fw-semibold">
+                                        <i class="bi bi-check2-circle me-1"></i>Salvar chave PIX
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-5">
+                        <div class="card card-dark">
+                            <div class="card-header"><span class="fw-semibold"><i class="bi bi-info-circle me-2 text-amber"></i>Como funciona</span></div>
+                            <div class="card-body small" style="color:#cfd5e3">
+                                <ul class="mb-0 ps-3">
+                                    <li class="mb-2">Novas fichas e novos empréstimos já saem com a chave salva aqui.</li>
+                                    <li class="mb-2">Fichas <b>já assinadas</b> pelo motorista não mudam: o texto aceito fica guardado como foi assinado.</li>
+                                    <li class="mb-2">Fichas ainda em rascunho podem ter a chave ajustada na própria ficha (Condições).</li>
+                                    <li>Um empréstimo específico pode ter outra chave, editando o empréstimo.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </th:block>
+    </body>
+</html>

@@ -12,10 +12,10 @@
                             <p class="text-muted small mb-0">Histórico geral de todos os pagamentos</p>
                         </div>
                         <div class="d-flex gap-2">
-                            <a href="/admin/pagamento/pendentes" class="btn btn-warning btn-sm">
+                            <a th:href="@{/admin/pagamentos/pendentes}" class="btn btn-warning btn-sm">
                                 <i class="bi bi-hourglass-split me-1"></i>Pendentes
                             </a>
-                            <a href="/admin/pagamento/novo" class="btn btn-amber btn-sm">
+                            <a th:href="@{/admin/pagamentos/novo}" class="btn btn-amber btn-sm">
                                 <i class="bi bi-plus-lg me-1"></i>Novo Pagamento
                             </a>
                         </div>
@@ -31,36 +31,29 @@
                                             <th>Motorista</th>
                                             <th>Empréstimo</th>
                                             <th>Valor</th>
-                                            <th>Tipo</th>
-                                            <th>Status</th>
+                                            <th>Situação</th>
                                             <th>Informado em</th>
                                             <th>Confirmado em</th>
+                                            <th>Comprovante</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <tr th:each="p : ${pagamentos}">
                                             <td th:text="${p.id}"></td>
                                             <td th:text="${p.emprestimo.motorista.nome}"></td>
-                                            <td th:text="'#' + ${p.emprestimo.id}"></td>
+                                            <td><a th:href="@{/admin/emprestimos/{id}(id=${p.emprestimo.id})}" class="text-amber" th:text="'#' + ${p.emprestimo.id}"></a></td>
                                             <td>
                 <span th:classappend="${p.status.name() == 'ACRESCIMO_ATRASO'} ? 'text-danger' : 'text-success'"
                       th:text="'R$ ' + ${#numbers.formatDecimal(p.valor.abs(), 1, 'POINT', 2, 'COMMA')}"></span>
                                             </td>
-                                            <td th:text="${p.status.name()}"></td>
-                                            <td>
-                <span th:classappend="${
-                    p.status.name() == 'PAGAMENTO' ? 'badge-pendente' :
-                    p.status.name() == 'QUITACAO' ? 'badge-quitado' :
-                    p.status.name() == 'CANCELAMENTO' ? 'badge-cancelado' :
-                    p.status.name() == 'ACRESCIMO_ATRASO' ? 'badge-atrasado' : 'badge-ativo'
-                  }" class="badge" th:text="${p.status.name()}"></span>
-                                            </td>
+                                            <td><span class="badge" th:classappend="${p.badgeClass}" th:text="${p.descricaoStatus}"></span></td>
                                             <td th:text="${#temporals.format(p.informadoEm, 'dd/MM/yyyy HH:mm')}"></td>
                                             <td>
                 <span th:if="${p.confirmadoEm != null}"
                       th:text="${#temporals.format(p.confirmadoEm, 'dd/MM/yyyy HH:mm')}"></span>
                                                 <span th:unless="${p.confirmadoEm != null}" class="text-muted">—</span>
                                             </td>
+                                            <td><th:block th:replace="~{fragments/comprovante :: botoes(${p}, '/admin/pagamentos')}"></th:block></td>
                                         </tr>
                                         <tr th:if="${#lists.isEmpty(pagamentos)}">
                                             <td colspan="8" class="text-center text-muted py-4">Nenhum pagamento encontrado.</td>

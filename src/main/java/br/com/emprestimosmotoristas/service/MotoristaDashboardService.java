@@ -3,7 +3,6 @@ package br.com.emprestimosmotoristas.service;
 import br.com.emprestimosmotoristas.entity.Emprestimo;
 import br.com.emprestimosmotoristas.entity.Motorista;
 import br.com.emprestimosmotoristas.entity.Pagamento;
-import br.com.emprestimosmotoristas.enums.StatusEmprestimo;
 import br.com.emprestimosmotoristas.repository.EmprestimoRepository;
 import br.com.emprestimosmotoristas.repository.MotoristaRepository;
 import br.com.emprestimosmotoristas.repository.PagamentoRepository;
@@ -25,11 +24,10 @@ public class MotoristaDashboardService {
         return motoristaRepository.findByUsuarioId(usuarioId);
     }
     
+    /** Empréstimo em aberto (ativo, atrasado ou vencido antecipadamente). */
     public Optional<Emprestimo> emprestimoAtivo(Long motoristaId) {
         return emprestimoRepository
-                .findAllByMotoristaIdAndStatusIn(
-                        motoristaId,
-                        List.of(StatusEmprestimo.ATIVO, StatusEmprestimo.ATRASADO))
+                .findAllByMotoristaIdAndStatusIn(motoristaId, CobrancaService.EM_ABERTO)
                 .stream().findFirst();
     }
     

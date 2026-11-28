@@ -11,7 +11,7 @@
                             <h2 class="fw-bold mb-0" style="color:var(--amber)">Pagamentos Pendentes</h2>
                             <p class="text-muted small mb-0">Confirme ou cancele cada pagamento informado pelos motoristas</p>
                         </div>
-                        <a href="/admin/pagamentos/novo" class="btn btn-amber btn-sm">
+                        <a th:href="@{/admin/pagamentos/novo}" class="btn btn-amber btn-sm">
                             <i class="bi bi-plus-lg me-1"></i>Registrar Pagamento
                         </a>
                     </div>
@@ -29,6 +29,7 @@
                                             <th>Valor Informado</th>
                                             <th>Saldo Após</th>
                                             <th>Informado em</th>
+                                            <th>Comprovante</th>
                                             <th class="text-center">Ações</th>
                                         </tr>
                                     </thead>
@@ -36,7 +37,7 @@
                                         <tr th:each="p : ${pagamentos}">
                                             <td th:text="${p.id}"></td>
                                             <td th:text="${p.emprestimo.motorista.nome}"></td>
-                                            <td th:text="'#' + ${p.emprestimo.id}"></td>
+                                            <td><a th:href="@{/admin/emprestimos/{id}(id=${p.emprestimo.id})}" class="text-amber" th:text="'#' + ${p.emprestimo.id}"></a></td>
                                             <td th:text="'R$ ' + ${#numbers.formatDecimal(p.emprestimo.saldoDevedor, 1, 'POINT', 2, 'COMMA')}"></td>
                                             <td class="text-success fw-semibold"
                                                 th:text="'R$ ' + ${#numbers.formatDecimal(p.valor, 1, 'POINT', 2, 'COMMA')}"></td>
@@ -48,6 +49,7 @@
                 </span>
                                             </td>
                                             <td th:text="${#temporals.format(p.informadoEm, 'dd/MM/yyyy HH:mm')}"></td>
+                                            <td><th:block th:replace="~{fragments/comprovante :: botoes(${p}, '/admin/pagamentos')}"></th:block></td>
                                             <td class="text-center">
                                                 <form th:action="@{/admin/pagamentos/{id}/confirmar(id=${p.id})}" method="post" class="d-inline">
                                                     <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
@@ -66,7 +68,7 @@
                                             </td>
                                         </tr>
                                         <tr th:if="${#lists.isEmpty(pagamentos)}">
-                                            <td colspan="8" class="text-center text-muted py-5">
+                                            <td colspan="9" class="text-center text-muted py-5">
                                                 <i class="bi bi-check2-all fs-3 d-block mb-2"></i>
                                                 Nenhum pagamento pendente no momento.
                                             </td>

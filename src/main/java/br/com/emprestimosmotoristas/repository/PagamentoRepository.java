@@ -14,7 +14,11 @@ public interface PagamentoRepository extends JpaRepository<Pagamento, Long> {
     
     List<Pagamento> findAllByEmprestimoIdOrderByInformadoEmDesc(Long emprestimoId);
     
+    List<Pagamento> findAllByEmprestimoIdAndStatus(Long emprestimoId, StatusPagamento status);
+    
     List<Pagamento> findAllByStatus(StatusPagamento status);
+    
+    List<Pagamento> findAllByStatusAndConfirmadoEmIsNullOrderByInformadoEmAsc(StatusPagamento status);
     
     List<Pagamento> findAllByOrderByInformadoEmDesc();
     
@@ -23,6 +27,8 @@ public interface PagamentoRepository extends JpaRepository<Pagamento, Long> {
     List<Pagamento> findAllByEmprestimoMotoristaIdOrderByInformadoEmDesc(Long motoristaId);
     
     long countByStatus(StatusPagamento status);
-
+    
     long countByStatusAndConfirmadoEmIsNull(StatusPagamento status);
+    
+    boolean existsByEmprestimoIdAndStatus(Long emprestimoId, StatusPagamento status);
 }

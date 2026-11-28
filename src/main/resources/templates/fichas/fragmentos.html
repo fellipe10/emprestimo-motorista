@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     ESTILO DO "PAPEL" DA FICHA (usado nas telas e na impressão)
+     ═══════════════════════════════════════════════════════════════════ -->
+<th:block th:fragment="estilos">
+    <style>
+        .ficha-doc {
+            background: #fff; color: #111; border-radius: 10px;
+            padding: 36px 44px; font-family: 'DM Sans', Arial, sans-serif; font-size: 14px; line-height: 1.5;
+            max-width: 900px; margin: 0 auto;
+        }
+        .ficha-doc h1 { font-size: 20px; font-weight: 800; text-align: center; margin: 0 0 22px; letter-spacing: .02em; color: #111; }
+        .ficha-doc h2 { font-size: 15px; font-weight: 700; margin: 22px 0 10px; padding-bottom: 4px; border-bottom: 2px solid #111; color: #111; }
+        .ficha-doc .linha { display: flex; flex-wrap: wrap; gap: 6px 24px; margin-bottom: 8px; }
+        .ficha-doc .campo { flex: 1 1 280px; display: flex; gap: 6px; align-items: baseline; }
+        .ficha-doc .campo b { white-space: nowrap; }
+        .ficha-doc .valor { flex: 1; border-bottom: 1px solid #555; min-height: 1.4em; padding: 0 4px; }
+        .ficha-doc .valor.vazio { color: #999; }
+        .ficha-doc ul { margin: 0 0 6px; padding-left: 20px; }
+        .ficha-doc li { margin-bottom: 4px; }
+        .ficha-doc .assinatura-box { margin-top: 18px; border: 2px solid #111; border-radius: 8px; padding: 14px 18px; }
+        .ficha-doc .assinatura-box.assinada { border-color: #15803d; background: #f0fdf4; }
+        .ficha-doc .assinatura-box.pendente { border-style: dashed; color: #555; }
+        .ficha-doc .hash { font-family: monospace; font-size: 11px; word-break: break-all; color: #333; }
+        .ficha-doc table.cartao { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .ficha-doc table.cartao th, .ficha-doc table.cartao td { border: 1px solid #999; padding: 5px 8px; text-align: center; }
+        .ficha-doc table.cartao th { background: #f1f1f1; }
+        .ficha-doc table.cartao td.sep { border: none; width: 16px; }
+        .ficha-doc .visto-ok { color: #15803d; font-weight: 700; }
+        .ficha-doc .visto-atraso { color: #b91c1c; font-weight: 700; }
+        .ficha-doc .selo { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+        .ficha-doc .selo-ok { background: #dcfce7; color: #15803d; }
+        .ficha-doc .selo-erro { background: #fee2e2; color: #b91c1c; }
+        @media (max-width: 600px) { .ficha-doc { padding: 20px 16px; } }
+    </style>
+</th:block>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     DOCUMENTO DA FICHA — mesmo conteúdo do PDF
+     parâmetros: ficha, parcelas (pode ser null), integridadeOk,
+                 usoInterno (true = admin: mostra o Cartão de Controle; false = motorista)
+     ═══════════════════════════════════════════════════════════════════ -->
+<div th:fragment="documento(ficha, parcelas, integridadeOk, usoInterno)" class="ficha-doc">
+
+    <h1>FICHA DE CADASTRO E TERMO DE ADESÃO – EMPRÉSTIMO</h1>
+    <div style="text-align:right; font-size:12px; color:#555; margin-top:-14px; margin-bottom:10px">
+        Ficha nº <span th:text="${ficha.id}"></span> · <span th:text="${ficha.descricaoStatus}"></span>
+    </div>
+
+    <!-- 1 -->
+    <h2>1. Dados do Emitente (Motorista)</h2>
+    <div class="linha">
+        <div class="campo" style="flex-basis:100%"><b>Nome Completo:</b>
+            <span class="valor" th:text="${ficha.nomeCompleto}"></span></div>
+    </div>
+    <div class="linha">
+        <div class="campo"><b>CPF:</b> <span class="valor" th:text="${ficha.cpf}"></span></div>
+        <div class="campo"><b>RG/CNH:</b> <span class="valor" th:text="${ficha.rgCnh}"></span></div>
+    </div>
+    <div class="linha">
+        <div class="campo"><b>Celular/WhatsApp:</b> <span class="valor" th:text="${ficha.celular}"></span></div>
+        <div class="campo"><b>Chave PIX Recebimento:</b> <span class="valor" th:text="${ficha.chavePixRecebimento}"></span></div>
+    </div>
+    <div class="linha">
+        <div class="campo"><b>Modelo/Ano do Carro:</b> <span class="valor" th:text="${ficha.modeloAnoVeiculo}"></span></div>
+        <div class="campo"><b>Placa:</b> <span class="valor" th:text="${ficha.placa}"></span></div>
+    </div>
+
+    <!-- 2 -->
+    <h2>2. Condições do Crédito e Regras de Pagamento</h2>
+    <ul>
+        <li><b>Valor do Empréstimo:</b>
+            <span th:text="'R$ ' + ${#numbers.formatDecimal(ficha.valorEmprestimo, 1, 'POINT', 2, 'COMMA')}"></span>
+            (<span th:text="${ficha.valorEmprestimoExtenso}"></span>)</li>
+        <li><b>Forma de Pagamento:</b> <span th:text="${ficha.quantidadeParcelas}"></span> parcelas diárias e consecutivas</li>
+        <li><b>Regime de Dias:</b> Dias Corridos (incluindo sábados, domingos e feriados)</li>
+        <li><b>Valor da Parcela Diária:</b>
+            <span th:text="'R$ ' + ${#numbers.formatDecimal(ficha.valorParcela, 1, 'POINT', 2, 'COMMA')}"></span>
+            <span style="color:#555">(total: <span th:text="'R$ ' + ${#numbers.formatDecimal(ficha.totalAPagar, 1, 'POINT', 2, 'COMMA')}"></span>)</span></li>
+        <li><b>Horário Limite de Pagamento:</b> Até as <span th:text="${#temporals.format(ficha.horarioLimite, 'HH:mm')}"></span>h de cada dia.</li>
+        <li><b>Chave PIX para Pagamento das Parcelas:</b>
+            <span th:text="${#strings.isEmpty(ficha.chavePixPagamento) ? '..............................................' : ficha.chavePixPagamento}"></span></li>
+    </ul>
+
+    <!-- 3 -->
+    <h2>3. Cláusula de Atraso e Penalidade</h2>
+    <p style="margin-bottom:6px">O não pagamento da parcela diária até o horário limite estabelecido
+        (<span th:text="${#temporals.format(ficha.horarioLimite, 'HH:mm')}"></span>h) configurará quebra de prazo imediata.</p>
+    <ul>
+        <li>Será aplicada uma multa fixa de
+            <b th:text="'R$ ' + ${#numbers.formatDecimal(ficha.multaDiaria, 1, 'POINT', 2, 'COMMA')}"></b>
+            (<span th:text="${ficha.multaDiariaExtenso}"></span>) por cada dia de atraso, somada ao valor da parcela vencida.</li>
+        <li>O atraso superior a <b th:text="${ficha.diasVencimentoAntecipado}"></b> dias consecutivos autoriza a cobrança
+            imediata de todo o saldo devedor restante em sua totalidade.</li>
+    </ul>
+
+    <!-- 4 -->
+    <h2>4. Cronograma Geral</h2>
+    <div class="linha">
+        <div class="campo"><b>Data de Liberação do Valor:</b>
+            <span class="valor" th:classappend="${ficha.dataLiberacao == null} ? 'vazio'"
+                  th:text="${ficha.dataLiberacao != null} ? ${#temporals.format(ficha.dataLiberacao, 'dd/MM/yyyy')} : 'definida na aprovação'"></span></div>
+    </div>
+    <div class="linha">
+        <div class="campo"><b>Data da 1ª Parcela:</b>
+            <span class="valor" th:classappend="${ficha.dataPrimeiraParcela == null} ? 'vazio'"
+                  th:text="${ficha.dataPrimeiraParcela != null} ? ${#temporals.format(ficha.dataPrimeiraParcela, 'dd/MM/yyyy')} : 'definida na aprovação'"></span></div>
+        <div class="campo"><b th:text="'Data da ' + ${ficha.quantidadeParcelas} + 'ª Parcela:'">Data da última parcela:</b>
+            <span class="valor" th:classappend="${ficha.dataUltimaParcela == null} ? 'vazio'"
+                  th:text="${ficha.dataUltimaParcela != null} ? ${#temporals.format(ficha.dataUltimaParcela, 'dd/MM/yyyy')} : '—'"></span></div>
+    </div>
+
+    <!-- 5 -->
+    <h2>5. Declaração e Aceite</h2>
+    <p>Declaro que li, compreendi e concordo com todos os termos, prazos e penalidades por atraso contidos neste documento.</p>
+    <p><b>Local e Data:</b>
+        <span th:text="${#strings.isEmpty(ficha.localAssinatura) ? '...............................' : ficha.localAssinatura}"></span>,
+        <span th:text="${ficha.aceiteEm != null ? ficha.dataAceiteExtenso : '........ de ........................ de ..........'}"></span>.
+    </p>
+
+    <div th:if="${ficha.assinada}" class="assinatura-box assinada">
+        <div style="font-weight:700; color:#15803d">
+            ✔ Assinado eletronicamente pelo Emitente (Motorista)
+        </div>
+        <div><b th:text="${ficha.nomeCompleto}"></b> — CPF <span th:text="${ficha.cpf}"></span></div>
+        <div style="font-size:12px; margin-top:6px">
+            Aceite em <b th:text="${#temporals.format(ficha.aceiteEm, 'dd/MM/yyyy HH:mm:ss')}"></b>
+            · usuário <span th:text="${ficha.aceiteUsuario != null ? ficha.aceiteUsuario.username : ''}"></span>
+            · IP <span th:text="${ficha.aceiteIp}"></span>
+        </div>
+        <div class="hash mt-1">SHA-256: <span th:text="${ficha.aceiteHash}"></span></div>
+        <div style="margin-top:6px">
+            <span th:if="${integridadeOk}" class="selo selo-ok">Integridade verificada: o documento não foi alterado após o aceite</span>
+            <span th:unless="${integridadeOk}" class="selo selo-erro">Atenção: o conteúdo não confere com o que foi assinado</span>
+        </div>
+    </div>
+    <div th:unless="${ficha.assinada}" class="assinatura-box pendente">
+        <div style="margin-top:22px; border-top:1px solid #111; width:70%; margin-left:auto; margin-right:auto; text-align:center; padding-top:4px">
+            Assinatura do Emitente (Motorista)
+        </div>
+        <div style="text-align:center; font-size:12px; margin-top:6px">Aguardando aceite eletrônico do motorista.</div>
+    </div>
+
+    <!-- 6 — somente para o admin -->
+    <th:block th:if="${usoInterno}">
+    <h2>6. Cartão de Controle de Pagamentos (Uso Interno)</h2>
+    <table class="cartao"
+           th:with="n=${ficha.quantidadeParcelas}, metade=${(ficha.quantidadeParcelas + 1) / 2}">
+        <thead>
+            <tr>
+                <th>Parc.</th><th>Data</th><th>Valor</th><th>Visto</th>
+                <th class="sep" style="border:none;background:none"></th>
+                <th>Parc.</th><th>Data</th><th>Valor</th><th>Visto</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="i : ${#numbers.sequence(0, metade - 1)}">
+                <th:block th:each="idx : ${ {i, i + metade} }">
+                    <th:block th:if="${idx < n}">
+                        <th:block th:with="p=${parcelas != null and idx < parcelas.size()} ? ${parcelas[idx]} : null">
+                            <td th:text="${idx + 1 < 10} ? '0' + ${idx + 1} : ${idx + 1}"></td>
+                            <td th:text="${p != null ? #temporals.format(p.dataVencimento, 'dd/MM') : '..../....'}"></td>
+                            <td th:text="'R$ ' + ${#numbers.formatDecimal(p != null ? p.valor : ficha.valorParcela, 1, 'POINT', 2, 'COMMA')}"></td>
+                            <td>
+                                <span th:if="${p != null and p.paga}" class="visto-ok"
+                                      th:text="'✔ ' + ${#temporals.format(p.pagaEm, 'dd/MM')}"></span>
+                                <span th:if="${p != null and p.status.name() == 'ATRASADA'}" class="visto-atraso">atrasada</span>
+                                <span th:if="${p != null and p.status.name() == 'CANCELADA'}" style="color:#777">cancelada</span>
+                            </td>
+                        </th:block>
+                    </th:block>
+                    <th:block th:unless="${idx < n}">
+                        <td></td><td></td><td></td><td></td>
+                    </th:block>
+                    <td th:if="${idx == i}" class="sep"></td>
+                </th:block>
+            </tr>
+        </tbody>
+    </table>
+    </th:block>
+</div>
+
+</body>
+</html>

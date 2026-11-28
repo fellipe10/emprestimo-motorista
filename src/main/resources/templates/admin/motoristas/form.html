@@ -8,7 +8,7 @@
 
                 <!-- Cabeçalho -->
                 <div class="d-flex align-items-center gap-3 mb-4">
-                    <a href="/admin/motoristas" class="btn btn-sm btn-outline-secondary">
+                    <a th:href="@{/admin/motoristas}" class="btn btn-sm btn-outline-secondary">
                         <i class="bi bi-arrow-left"></i>
                     </a>
                     <div>
@@ -18,12 +18,6 @@
                         </h2>
                         <small class="text-muted">Preencha os dados do motorista</small>
                     </div>
-                </div>
-
-                <div th:if="${errorMsg}" class="alert alert-danger alert-dismissible fade show d-flex gap-2">
-                    <i class="bi bi-exclamation-triangle-fill"></i>
-                    <span th:text="${errorMsg}"></span>
-                    <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
                 </div>
 
                 <form th:action="${editando} ? @{/admin/motoristas/{id}/editar(id=${motorista.id})} : @{/admin/motoristas/novo}"
@@ -59,7 +53,15 @@
                                     </div>
 
                                     <div>
-                                        <label class="form-label">Telefone</label>
+                                        <label class="form-label">RG ou CNH</label>
+                                        <input type="text" th:field="*{rgCnh}" class="form-control"
+                                               placeholder="Número do RG ou da CNH"/>
+                                        <div class="text-danger small" th:if="${#fields.hasErrors('rgCnh')}"
+                                             th:errors="*{rgCnh}"></div>
+                                    </div>
+
+                                    <div>
+                                        <label class="form-label">Celular / WhatsApp</label>
                                         <input type="text" th:field="*{telefone}" class="form-control"
                                                placeholder="(00) 90000-0000"/>
                                         <div class="text-danger small" th:if="${#fields.hasErrors('telefone')}"
@@ -75,7 +77,15 @@
                                     </div>
 
                                     <div>
-                                        <label class="form-label">Chave Pix</label>
+                                        <label class="form-label">Modelo / Ano do Carro</label>
+                                        <input type="text" th:field="*{modeloAnoVeiculo}" class="form-control"
+                                               placeholder="Ex: Onix 2021"/>
+                                        <div class="text-danger small" th:if="${#fields.hasErrors('modeloAnoVeiculo')}"
+                                             th:errors="*{modeloAnoVeiculo}"></div>
+                                    </div>
+
+                                    <div>
+                                        <label class="form-label">Chave Pix (recebimento)</label>
                                         <input type="text" th:field="*{chavePix}" class="form-control"
                                                placeholder="CPF, e-mail, telefone ou chave aleatória"/>
                                         <div class="text-danger small" th:if="${#fields.hasErrors('chavePix')}"
@@ -85,8 +95,9 @@
                                     <div th:if="${!editando}">
                                         <label class="form-label">Senha de Acesso</label>
                                         <input type="password" name="senhaAcesso" class="form-control"
-                                               placeholder="Senha para login do motorista" required/>
-                                        <div class="form-text">O login será o CPF do motorista.</div>
+                                               placeholder="Senha para login do motorista" required
+                                               th:attr="minlength=${senhaMinima}"/>
+                                        <div class="form-text">O login será o CPF do motorista (só números). Mínimo de <span th:text="${senhaMinima}">6</span> caracteres.</div>
                                     </div>
 
                                 </div>
@@ -170,7 +181,7 @@
 
                     <!-- Botões -->
                     <div class="d-flex gap-2 justify-content-end mt-4">
-                        <a href="/admin/motoristas" class="btn btn-outline-secondary">Cancelar</a>
+                        <a th:href="@{/admin/motoristas}" class="btn btn-outline-secondary">Cancelar</a>
                         <button type="submit" class="btn btn-amber px-4">
                             <i class="bi bi-check-lg me-1"></i>
                             <span th:text="${editando} ? 'Salvar Alterações' : 'Cadastrar Motorista'">Salvar</span>

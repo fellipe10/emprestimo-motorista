@@ -10,7 +10,7 @@
                         <h2 class="fw-bold mb-0 text-amber">Empréstimos</h2>
                         <small style="color:#9ba3b8">Gerencie todos os empréstimos</small>
                     </div>
-                    <a href="/admin/emprestimos/novo" class="btn btn-amber">
+                    <a th:href="@{/admin/emprestimos/novo}" class="btn btn-amber">
                         <i class="bi bi-plus-lg me-1"></i>Novo Empréstimo
                     </a>
                 </div>
@@ -18,7 +18,7 @@
                 <!-- Filtros -->
                 <div class="card card-dark mb-4">
                     <div class="card-body">
-                        <form method="get" action="/admin/emprestimos" class="row g-3 align-items-end">
+                        <form method="get" th:action="@{/admin/emprestimos}" class="row g-3 align-items-end">
                             <div class="col-md-4">
                                 <label class="form-label">Motorista</label>
                                 <select name="motoristaId" class="form-select">
@@ -45,7 +45,7 @@
                                 <button type="submit" class="btn btn-amber">
                                     <i class="bi bi-funnel me-1"></i>Filtrar
                                 </button>
-                                <a href="/admin/emprestimos" class="btn btn-outline-secondary">Limpar</a>
+                                <a th:href="@{/admin/emprestimos}" class="btn btn-outline-secondary">Limpar</a>
                             </div>
                         </form>
                     </div>
@@ -61,8 +61,8 @@
                                     <th>Motorista</th>
                                     <th>Valor Emprestado</th>
                                     <th>Saldo Devedor</th>
-                                    <th>Diária</th>
-                                    <th>Data Início</th>
+                                    <th>Parcela</th>
+                                    <th>Liberação</th>
                                     <th>Status</th>
                                     <th class="text-center">Ações</th>
                                 </tr>
@@ -73,24 +73,20 @@
                                     <td th:text="${e.motorista.nome}"></td>
                                     <td th:text="'R$ ' + ${#numbers.formatDecimal(e.valorEmprestado, 1, 'POINT', 2, 'COMMA')}"></td>
                                     <td>
-                            <span th:classappend="${e.status.name() == 'ATRASADO'} ? 'text-danger fw-bold' : 'text-amber fw-semibold'"
+                            <span th:classappend="${e.status.name() == 'ATRASADO' or e.status.name() == 'VENCIDO'} ? 'text-danger fw-bold' : 'text-amber fw-semibold'"
                                   th:text="'R$ ' + ${#numbers.formatDecimal(e.saldoDevedor, 1, 'POINT', 2, 'COMMA')}"></span>
                                     </td>
                                     <td th:text="'R$ ' + ${#numbers.formatDecimal(e.valorDiaria, 1, 'POINT', 2, 'COMMA')}"></td>
                                     <td th:text="${#temporals.format(e.dataInicio, 'dd/MM/yyyy')}"></td>
                                     <td>
-                            <span th:classappend="${
-                                e.status.name() == 'ATIVO'     ? 'badge-ativo' :
-                                e.status.name() == 'QUITADO'   ? 'badge-quitado' :
-                                e.status.name() == 'ATRASADO'  ? 'badge-atrasado' : 'badge-cancelado'
-                            }" class="badge" th:text="${e.status.name()}"></span>
+                            <span th:classappend="${e.badgeClass}" class="badge" th:text="${e.descricaoStatus}"></span>
                                     </td>
                                     <td class="text-center">
                                         <a th:href="@{/admin/emprestimos/{id}(id=${e.id})}"
                                            class="btn btn-sm btn-outline-secondary me-1">
                                             <i class="bi bi-eye"></i>
                                         </a>
-                                        <form th:if="${e.status.name() == 'ATIVO' or e.status.name() == 'ATRASADO'}"
+                                        <form th:if="${e.emAberto}"
                                               th:action="@{/admin/emprestimos/{id}/cancelar(id=${e.id})}"
                                               method="post" class="d-inline">
                                             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>

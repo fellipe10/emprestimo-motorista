@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<body>
+
+<!-- Botões Ver / Baixar comprovante.
+     p    = Pagamento
+     base = '/admin/pagamentos' ou '/motorista/pagamentos' -->
+<th:block th:fragment="botoes(p, base)">
+    <span th:if="${p.temComprovante}" class="text-nowrap">
+        <a th:href="@{__${base}__/{id}/comprovante(id=${p.id}, baixar=false)}" target="_blank"
+           class="btn btn-sm btn-outline-info" th:title="'Ver ' + ${p.comprovanteNome}">
+            <i class="bi" th:classappend="${p.comprovanteImagem} ? 'bi-image' : 'bi-file-earmark-pdf'"></i> Ver
+        </a>
+        <a th:href="@{__${base}__/{id}/comprovante(id=${p.id}, baixar=true)}"
+           class="btn btn-sm btn-outline-secondary" title="Baixar comprovante">
+            <i class="bi bi-download"></i>
+        </a>
+    </span>
+    <span th:unless="${p.temComprovante}" style="color:#9ba3b8">—</span>
+</th:block>
+
+</body>
+</html>

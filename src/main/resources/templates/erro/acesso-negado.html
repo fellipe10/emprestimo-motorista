@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+    <head><title>Acesso negado</title></head>
+    <body th:replace="~{layout/base :: layout(~{::content}, ~{}, ~{})}">
+        <th:block th:fragment="content">
+            <div class="text-center py-5">
+                <i class="bi bi-shield-lock fs-1 text-danger d-block mb-3"></i>
+                <h3 class="fw-bold">Acesso negado</h3>
+                <p style="color:#9ba3b8" th:text="${mensagem}">Você não tem permissão para acessar este recurso.</p>
+                <a th:href="@{/}" class="btn btn-amber mt-2">Voltar ao início</a>
+            </div>
+        </th:block>
+    </body>
+</html>
