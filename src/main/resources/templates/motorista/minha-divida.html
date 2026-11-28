@@ -7,7 +7,7 @@
 
                 <div class="mb-4">
                     <h2 class="fw-bold mb-0 text-amber">Minha Dívida</h2>
-                    <small style="color:#9ba3b8">Detalhes do seu empréstimo e das parcelas</small>
+                    <small style="color:var(--text-muted)">Detalhes do seu empréstimo e das parcelas</small>
                 </div>
 
                 <div th:unless="${emprestimo}" class="card card-dark text-center py-5">
@@ -24,25 +24,25 @@
                                 <div class="card-header"><span class="fw-semibold">Resumo do Empréstimo</span></div>
                                 <div class="card-body">
                                     <dl class="row small mb-0">
-                                        <dt class="col-6" style="color:#9ba3b8">Número</dt>
+                                        <dt class="col-6" style="color:var(--text-muted)">Número</dt>
                                         <dd class="col-6" th:text="'#' + ${emprestimo.id}"></dd>
-                                        <dt class="col-6" style="color:#9ba3b8">Valor recebido</dt>
+                                        <dt class="col-6" style="color:var(--text-muted)">Valor recebido</dt>
                                         <dd class="col-6" th:text="'R$ ' + ${#numbers.formatDecimal(emprestimo.valorEmprestado, 1, 'POINT', 2, 'COMMA')}"></dd>
                                         <th:block th:unless="${emprestimo.legado}">
-                                            <dt class="col-6" style="color:#9ba3b8">Parcelas</dt>
+                                            <dt class="col-6" style="color:var(--text-muted)">Parcelas</dt>
                                             <dd class="col-6" th:text="${emprestimo.quantidadeParcelas} + ' × R$ ' + ${#numbers.formatDecimal(emprestimo.valorDiaria, 1, 'POINT', 2, 'COMMA')}"></dd>
-                                            <dt class="col-6" style="color:#9ba3b8">Parcelas pagas</dt>
+                                            <dt class="col-6" style="color:var(--text-muted)">Parcelas pagas</dt>
                                             <dd class="col-6" th:text="${parcelasPagas} + ' de ' + ${emprestimo.quantidadeParcelas}"></dd>
                                         </th:block>
-                                        <dt class="col-6" style="color:#9ba3b8">Multas lançadas</dt>
+                                        <dt class="col-6" style="color:var(--text-muted)">Multas lançadas</dt>
                                         <dd class="col-6 text-danger" th:text="'R$ ' + ${#numbers.formatDecimal(totalMultas, 1, 'POINT', 2, 'COMMA')}"></dd>
-                                        <dt class="col-6" style="color:#9ba3b8">Multa por dia de atraso</dt>
+                                        <dt class="col-6" style="color:var(--text-muted)">Multa por dia de atraso</dt>
                                         <dd class="col-6" th:text="'R$ ' + ${#numbers.formatDecimal(emprestimo.acrescimoPorAtraso, 1, 'POINT', 2, 'COMMA')}"></dd>
-                                        <dt class="col-6" style="color:#9ba3b8">Pagar até</dt>
+                                        <dt class="col-6" style="color:var(--text-muted)">Pagar até</dt>
                                         <dd class="col-6" th:text="${#temporals.format(emprestimo.horarioLimitePagamento, 'HH:mm')} + 'h de cada dia'"></dd>
-                                        <dt class="col-6" style="color:#9ba3b8">PIX para pagamento</dt>
+                                        <dt class="col-6" style="color:var(--text-muted)">PIX para pagamento</dt>
                                         <dd class="col-6" th:text="${emprestimo.chavePixPagamento ?: '—'}"></dd>
-                                        <dt class="col-6" style="color:#9ba3b8">Status</dt>
+                                        <dt class="col-6" style="color:var(--text-muted)">Status</dt>
                                         <dd class="col-6"><span class="badge" th:classappend="${emprestimo.badgeClass}" th:text="${emprestimo.descricaoStatus}"></span></dd>
                                     </dl>
                                 </div>
@@ -52,14 +52,14 @@
                         <div class="col-md-6">
                             <div class="card card-dark h-100" style="border-color: var(--accent)">
                                 <div class="card-body text-center d-flex flex-column justify-content-center py-5">
-                                    <p style="color:#9ba3b8" class="mb-2">Saldo Devedor</p>
+                                    <p style="color:var(--text-muted)" class="mb-2">Saldo Devedor</p>
                                     <div class="display-4 fw-bold mb-2 text-amber"
                                          th:text="'R$ ' + ${#numbers.formatDecimal(emprestimo.saldoDevedor, 1, 'POINT', 2, 'COMMA')}"></div>
                                     <div class="w-100 px-2 mb-3">
-                                        <div class="d-flex justify-content-between" style="font-size:0.75rem; color:#9ba3b8">
+                                        <div class="d-flex justify-content-between" style="font-size:0.75rem; color:var(--text-muted)">
                                             <span>Pago</span><span th:text="${percentualPago} + '%'"></span>
                                         </div>
-                                        <div class="progress mt-1" style="height:8px; background:#2a2a2a; border-radius:4px">
+                                        <div class="progress mt-1" style="height:8px; background:var(--border); border-radius:4px">
                                             <div class="progress-bar" th:style="'width:' + ${percentualPago} + '%; background:#28a745; border-radius:4px'"></div>
                                         </div>
                                     </div>

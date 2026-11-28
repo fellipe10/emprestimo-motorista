@@ -8,7 +8,7 @@
                 <div class="mb-4 d-flex flex-wrap justify-content-between align-items-start gap-3">
                   <div>
                     <h2 class="fw-bold mb-0 text-danger"><i class="bi bi-exclamation-triangle me-2"></i>Atrasos e Multas</h2>
-                    <small style="color:#9ba3b8">
+                    <small style="color:var(--text-muted)">
                         As multas são lançadas <b>automaticamente</b> todo dia após o horário limite de cada empréstimo.
                         Use "Multa manual" só para lançamentos extras.
                     </small>
@@ -54,7 +54,7 @@
                                     </td>
                                 </tr>
                                 <tr th:if="${#lists.isEmpty(emprestimos)}">
-                                    <td colspan="7" class="text-center py-5" style="color:#9ba3b8">
+                                    <td colspan="7" class="text-center py-5" style="color:var(--text-muted)">
                                         <i class="bi bi-emoji-smile fs-3 d-block mb-2 text-success"></i>
                                         Nenhum empréstimo em aberto. Tudo em dia!
                                     </td>

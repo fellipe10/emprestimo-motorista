@@ -14,7 +14,7 @@
                                 Empréstimo #<span th:text="${emprestimo.id}"></span>
                                 <span class="badge align-middle ms-2" th:classappend="${emprestimo.badgeClass}" th:text="${emprestimo.descricaoStatus}"></span>
                             </h2>
-                            <small style="color:#9ba3b8" th:text="${emprestimo.motorista.nome}"></small>
+                            <small style="color:var(--text-muted)" th:text="${emprestimo.motorista.nome}"></small>
                         </div>
                     </div>
                     <div class="d-flex gap-2">
@@ -45,25 +45,25 @@
                 <!-- Resumo -->
                 <div class="row g-3 mb-4">
                     <div class="col-6 col-lg-3"><div class="card card-dark h-100"><div class="card-body">
-                        <div class="small" style="color:#9ba3b8">Saldo devedor</div>
+                        <div class="small" style="color:var(--text-muted)">Saldo devedor</div>
                         <div class="fs-4 fw-bold text-amber" th:text="'R$ ' + ${#numbers.formatDecimal(emprestimo.saldoDevedor, 1, 'POINT', 2, 'COMMA')}"></div>
                         <div class="progress mt-2" style="height:6px; background:var(--border)">
                             <div class="progress-bar bg-success" th:style="'width:' + ${percentualPago} + '%'"></div>
                         </div>
-                        <div class="small mt-1" style="color:#9ba3b8" th:text="${percentualPago} + '% pago'"></div>
+                        <div class="small mt-1" style="color:var(--text-muted)" th:text="${percentualPago} + '% pago'"></div>
                     </div></div></div>
                     <div class="col-6 col-lg-3"><div class="card card-dark h-100"><div class="card-body">
-                        <div class="small" style="color:#9ba3b8">Pago (confirmado)</div>
+                        <div class="small" style="color:var(--text-muted)">Pago (confirmado)</div>
                         <div class="fs-4 fw-bold text-success" th:text="'R$ ' + ${#numbers.formatDecimal(totalPago, 1, 'POINT', 2, 'COMMA')}"></div>
-                        <div class="small" style="color:#9ba3b8" th:if="${totalPendente.signum() > 0}"
+                        <div class="small" style="color:var(--text-muted)" th:if="${totalPendente.signum() > 0}"
                              th:text="'+ R$ ' + ${#numbers.formatDecimal(totalPendente, 1, 'POINT', 2, 'COMMA')} + ' aguardando'"></div>
                     </div></div></div>
                     <div class="col-6 col-lg-3"><div class="card card-dark h-100"><div class="card-body">
-                        <div class="small" style="color:#9ba3b8">Multas</div>
+                        <div class="small" style="color:var(--text-muted)">Multas</div>
                         <div class="fs-4 fw-bold text-danger" th:text="'R$ ' + ${#numbers.formatDecimal(totalMultas, 1, 'POINT', 2, 'COMMA')}"></div>
                     </div></div></div>
                     <div class="col-6 col-lg-3"><div class="card card-dark h-100"><div class="card-body">
-                        <div class="small" style="color:#9ba3b8">Parcelas pagas</div>
+                        <div class="small" style="color:var(--text-muted)">Parcelas pagas</div>
                         <div class="fs-4 fw-bold" th:text="${emprestimo.legado} ? '—' : ${parcelasPagas} + ' / ' + ${emprestimo.quantidadeParcelas}"></div>
                     </div></div></div>
                 </div>
@@ -75,30 +75,30 @@
                             <div class="card-header"><span class="fw-semibold"><i class="bi bi-info-circle me-2 text-amber"></i>Condições</span></div>
                             <div class="card-body small">
                                 <dl class="row mb-0">
-                                    <dt class="col-6" style="color:#9ba3b8">Valor emprestado</dt>
+                                    <dt class="col-6" style="color:var(--text-muted)">Valor emprestado</dt>
                                     <dd class="col-6" th:text="'R$ ' + ${#numbers.formatDecimal(emprestimo.valorEmprestado, 1, 'POINT', 2, 'COMMA')}"></dd>
                                     <th:block th:unless="${emprestimo.legado}">
-                                        <dt class="col-6" style="color:#9ba3b8">Parcelas</dt>
+                                        <dt class="col-6" style="color:var(--text-muted)">Parcelas</dt>
                                         <dd class="col-6" th:text="${emprestimo.quantidadeParcelas} + ' × R$ ' + ${#numbers.formatDecimal(emprestimo.valorDiaria, 1, 'POINT', 2, 'COMMA')}"></dd>
-                                        <dt class="col-6" style="color:#9ba3b8">Total do contrato</dt>
+                                        <dt class="col-6" style="color:var(--text-muted)">Total do contrato</dt>
                                         <dd class="col-6" th:text="'R$ ' + ${#numbers.formatDecimal(emprestimo.totalContrato, 1, 'POINT', 2, 'COMMA')}"></dd>
-                                        <dt class="col-6" style="color:#9ba3b8">1ª / última parcela</dt>
+                                        <dt class="col-6" style="color:var(--text-muted)">1ª / última parcela</dt>
                                         <dd class="col-6" th:text="${#temporals.format(emprestimo.dataPrimeiraParcela, 'dd/MM')} + ' a ' + ${#temporals.format(emprestimo.dataUltimaParcela, 'dd/MM/yyyy')}"></dd>
-                                        <dt class="col-6" style="color:#9ba3b8">Vence tudo após</dt>
+                                        <dt class="col-6" style="color:var(--text-muted)">Vence tudo após</dt>
                                         <dd class="col-6" th:text="${emprestimo.diasVencimentoAntecipado} + ' dias seguidos'"></dd>
-                                        <dt class="col-6" style="color:#9ba3b8">Dias seguidos em atraso</dt>
+                                        <dt class="col-6" style="color:var(--text-muted)">Dias seguidos em atraso</dt>
                                         <dd class="col-6" th:text="${emprestimo.diasAtrasoConsecutivos ?: 0}"></dd>
                                     </th:block>
-                                    <dt class="col-6" style="color:#9ba3b8">Horário limite</dt>
+                                    <dt class="col-6" style="color:var(--text-muted)">Horário limite</dt>
                                     <dd class="col-6" th:text="${#temporals.format(emprestimo.horarioLimitePagamento, 'HH:mm')}"></dd>
-                                    <dt class="col-6" style="color:#9ba3b8">Multa por dia</dt>
+                                    <dt class="col-6" style="color:var(--text-muted)">Multa por dia</dt>
                                     <dd class="col-6" th:text="'R$ ' + ${#numbers.formatDecimal(emprestimo.acrescimoPorAtraso, 1, 'POINT', 2, 'COMMA')}"></dd>
-                                    <dt class="col-6" style="color:#9ba3b8">Liberação</dt>
+                                    <dt class="col-6" style="color:var(--text-muted)">Liberação</dt>
                                     <dd class="col-6" th:text="${#temporals.format(emprestimo.dataInicio, 'dd/MM/yyyy')}"></dd>
-                                    <dt class="col-6" style="color:#9ba3b8">PIX pagamento</dt>
+                                    <dt class="col-6" style="color:var(--text-muted)">PIX pagamento</dt>
                                     <dd class="col-6" th:text="${emprestimo.chavePixPagamento ?: '—'}"></dd>
                                 </dl>
-                                <div th:if="${emprestimo.observacoes != null and !emprestimo.observacoes.isBlank()}" class="mt-2" style="color:#c5cad8"
+                                <div th:if="${emprestimo.observacoes != null and !emprestimo.observacoes.isBlank()}" class="mt-2" style="color:var(--text-soft)"
                                      th:text="${emprestimo.observacoes}"></div>
                             </div>
                         </div>
@@ -106,9 +106,9 @@
                             <div class="card-header"><span class="fw-semibold"><i class="bi bi-person me-2 text-amber"></i>Motorista</span></div>
                             <div class="card-body small">
                                 <div class="fw-semibold" th:text="${emprestimo.motorista.nome}"></div>
-                                <div style="color:#9ba3b8" th:text="'CPF ' + ${emprestimo.motorista.cpf}"></div>
-                                <div style="color:#9ba3b8" th:text="${emprestimo.motorista.telefone}"></div>
-                                <div style="color:#9ba3b8" th:text="${emprestimo.motorista.placaVeiculo}"></div>
+                                <div style="color:var(--text-muted)" th:text="'CPF ' + ${emprestimo.motorista.cpf}"></div>
+                                <div style="color:var(--text-muted)" th:text="${emprestimo.motorista.telefone}"></div>
+                                <div style="color:var(--text-muted)" th:text="${emprestimo.motorista.placaVeiculo}"></div>
                                 <a th:href="@{/admin/motoristas/{id}/editar(id=${emprestimo.motorista.id})}" class="text-amber small">Ver cadastro →</a>
                             </div>
                         </div>
@@ -159,10 +159,10 @@
                                             <td><span class="badge" th:classappend="${p.badgeClass}" th:text="${p.descricaoStatus}"></span></td>
                                             <td th:text="${p.confirmadoEm != null} ? ${#temporals.format(p.confirmadoEm, 'dd/MM/yyyy HH:mm')} : '—'"></td>
                                             <td><th:block th:replace="~{fragments/comprovante :: botoes(${p}, '/admin/pagamentos')}"></th:block></td>
-                                            <td style="color:#9ba3b8" th:text="${p.observacao ?: '—'}"></td>
+                                            <td style="color:var(--text-muted)" th:text="${p.observacao ?: '—'}"></td>
                                         </tr>
                                         <tr th:if="${#lists.isEmpty(pagamentos)}">
-                                            <td colspan="7" class="text-center py-4" style="color:#9ba3b8">Nenhuma movimentação.</td>
+                                            <td colspan="7" class="text-center py-4" style="color:var(--text-muted)">Nenhuma movimentação.</td>
                                         </tr>
                                     </tbody>
                                 </table>

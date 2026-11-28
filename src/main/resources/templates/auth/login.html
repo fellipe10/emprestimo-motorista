@@ -3,7 +3,7 @@
     <head>
         <meta charset="UTF-8"/>
         <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-        <title>Login — EmpréstimosApp</title>
+        <title>Login — Bandeira 2</title>
 
         <link rel="preconnect" href="https://fonts.googleapis.com"/>
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -226,8 +226,8 @@
         <div class="login-wrap">
 
             <div class="login-brand">
-                <div class="icon">⚡</div>
-                <h1>EmpréstimosApp</h1>
+                <div class="icon"><i class="bi bi-taxi-front-fill"></i></div>
+                <h1>Bandeira 2</h1>
                 <p>Controle de empréstimos para motoristas</p>
             </div>
 
@@ -285,7 +285,7 @@
             </div>
 
             <div class="login-footer">
-                &copy; 2025 EmpréstimosApp · Todos os direitos reservados
+                &copy; <span th:text="${#temporals.format(#temporals.createNow(), 'yyyy')}">2026</span> Bandeira 2 · Todos os direitos reservados
             </div>
 
         </div>

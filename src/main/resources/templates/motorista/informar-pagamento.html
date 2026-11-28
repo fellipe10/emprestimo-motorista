@@ -11,7 +11,7 @@
                             <a th:href="@{/motorista/dashboard}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i></a>
                             <div>
                                 <h2 class="fw-bold mb-0 text-amber">Informar Pagamento</h2>
-                                <small style="color:#9ba3b8">O administrador vai confirmar em breve</small>
+                                <small style="color:var(--text-muted)">O administrador vai confirmar em breve</small>
                             </div>
                         </div>
 
@@ -20,17 +20,17 @@
                         </div>
 
                         <th:block th:if="${emprestimo}">
-                            <div class="card mb-3" style="background:#1a1400; border:1px solid var(--accent); color: var(--text)">
+                            <div class="card mb-3" style="background:var(--amber-box-bg); border:1px solid var(--accent); color: var(--text)">
                                 <div class="card-body py-3 d-flex justify-content-between align-items-center">
                                     <div>
-                                        <div class="small" style="color:#9ba3b8">Saldo Devedor</div>
+                                        <div class="small" style="color:var(--text-muted)">Saldo Devedor</div>
                                         <div class="fw-bold fs-4 text-amber"
                                              th:text="'R$ ' + ${#numbers.formatDecimal(emprestimo.saldoDevedor, 1, 'POINT', 2, 'COMMA')}"></div>
-                                        <div class="small" style="color:#9ba3b8" th:if="${pendente.signum() > 0}"
+                                        <div class="small" style="color:var(--text-muted)" th:if="${pendente.signum() > 0}"
                                              th:text="'R$ ' + ${#numbers.formatDecimal(pendente, 1, 'POINT', 2, 'COMMA')} + ' aguardando confirmação'"></div>
                                     </div>
                                     <div class="text-end" th:if="${proximaParcela != null and emprestimo.status.name() != 'VENCIDO'}">
-                                        <div class="small" style="color:#9ba3b8">Próxima parcela</div>
+                                        <div class="small" style="color:var(--text-muted)">Próxima parcela</div>
                                         <div class="fw-bold" th:text="'R$ ' + ${#numbers.formatDecimal(proximaParcela.saldo, 1, 'POINT', 2, 'COMMA')}"></div>
                                         <div class="small" th:classappend="${proximaParcela.status.name() == 'ATRASADA'} ? 'text-danger' : ''"
                                              th:text="'vence ' + ${#temporals.format(proximaParcela.dataVencimento, 'dd/MM')} + ' às ' + ${#temporals.format(emprestimo.horarioLimitePagamento, 'HH:mm')}"></div>
@@ -51,7 +51,7 @@
                                         <div class="mb-3">
                                             <label class="form-label">Valor do Pagamento <span class="text-danger">*</span></label>
                                             <div class="input-group">
-                                                <span class="input-group-text bg-dark border-secondary" style="color:#9ba3b8">R$</span>
+                                                <span class="input-group-text bg-dark border-secondary" style="color:var(--text-muted)">R$</span>
                                                 <input type="number" name="valor" class="form-control"
                                                        step="0.01" min="0.01" th:max="${disponivel}"
                                                        th:value="${emprestimo.status.name() == 'VENCIDO'} ? ${disponivel} : (${proximaParcela != null and proximaParcela.saldo.compareTo(disponivel) <= 0} ? ${proximaParcela.saldo} : '')"

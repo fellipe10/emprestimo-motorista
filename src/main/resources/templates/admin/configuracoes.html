@@ -7,7 +7,7 @@
 
                 <div class="mb-4">
                     <h2 class="fw-bold mb-0 text-amber"><i class="bi bi-gear-fill me-2"></i>Configurações</h2>
-                    <small style="color:#9ba3b8">Ajustes do sistema que valem para todos os motoristas.</small>
+                    <small style="color:var(--text-muted)">Ajustes do sistema que valem para todos os motoristas.</small>
                 </div>
 
                 <div class="row g-4">
@@ -18,16 +18,16 @@
                             </div>
                             <div class="card-body">
 
-                                <p class="mb-3" style="color:#9ba3b8">
+                                <p class="mb-3" style="color:var(--text-muted)">
                                     É a chave em que os motoristas pagam. Aparece na ficha de adesão,
                                     em "Minha Dívida" e no detalhe do empréstimo.
                                 </p>
 
                                 <div class="mb-3">
-                                    <span style="color:#9ba3b8">Chave atual:</span>
+                                    <span style="color:var(--text-muted)">Chave atual:</span>
                                     <span class="fw-bold ms-1" th:if="${!#strings.isEmpty(chaveAtual)}" th:text="${chaveAtual}"></span>
                                     <span class="badge bg-danger ms-1" th:if="${#strings.isEmpty(chaveAtual)}">Não configurada</span>
-                                    <div class="small mt-1" style="color:#9ba3b8" th:if="${config.atualizadoEm != null}">
+                                    <div class="small mt-1" style="color:var(--text-muted)" th:if="${config.atualizadoEm != null}">
                                         Alterada em <span th:text="${#temporals.format(config.atualizadoEm, 'dd/MM/yyyy HH:mm')}"></span>
                                         por <span th:text="${config.atualizadoPor}"></span>
                                     </div>
@@ -48,7 +48,7 @@
                                         <label class="form-check-label" for="aplicarNosEmAberto">
                                             Trocar também nos empréstimos em aberto (ativos, atrasados e vencidos)
                                         </label>
-                                        <div class="small mt-1" style="color:#9ba3b8" th:if="${emAbertoComChaveDiferente > 0}">
+                                        <div class="small mt-1" style="color:var(--text-muted)" th:if="${emAbertoComChaveDiferente > 0}">
                                             <i class="bi bi-info-circle me-1"></i>
                                             <span th:text="${emAbertoComChaveDiferente}"></span> empréstimo(s) em aberto estão com outra chave.
                                         </div>
@@ -65,7 +65,7 @@
                     <div class="col-lg-5">
                         <div class="card card-dark">
                             <div class="card-header"><span class="fw-semibold"><i class="bi bi-info-circle me-2 text-amber"></i>Como funciona</span></div>
-                            <div class="card-body small" style="color:#cfd5e3">
+                            <div class="card-body small" style="color:var(--text-soft)">
                                 <ul class="mb-0 ps-3">
                                     <li class="mb-2">Novas fichas e novos empréstimos já saem com a chave salva aqui.</li>
                                     <li class="mb-2">Fichas <b>já assinadas</b> pelo motorista não mudam: o texto aceito fica guardado como foi assinado.</li>

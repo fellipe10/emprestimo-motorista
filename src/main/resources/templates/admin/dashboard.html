@@ -7,7 +7,7 @@
 
                 <div class="mb-4">
                     <h2 class="fw-bold mb-0 text-amber">Dashboard</h2>
-                    <small style="color:#9ba3b8">Visão geral do sistema</small>
+                    <small style="color:var(--text-muted)">Visão geral do sistema</small>
                 </div>
 
                 <!-- Cards de resumo -->
@@ -16,7 +16,7 @@
                         <div class="card card-dark h-100">
                             <div class="card-body">
                                 <div class="d-flex align-items-center justify-content-between mb-2">
-                                    <span style="color:#c5cad8; font-size:.8rem; font-weight:500;">Motoristas Ativos</span>
+                                    <span style="color:var(--text-soft); font-size:.8rem; font-weight:500;">Motoristas Ativos</span>
                                     <i class="bi bi-person-check fs-4 text-amber"></i>
                                 </div>
                                 <div class="fs-2 fw-bold text-amber" th:text="${resumo.motoristasAtivos}">0</div>
@@ -27,7 +27,7 @@
                         <div class="card card-dark h-100">
                             <div class="card-body">
                                 <div class="d-flex align-items-center justify-content-between mb-2">
-                                    <span style="color:#c5cad8; font-size:.8rem; font-weight:500;">Empréstimos Ativos</span>
+                                    <span style="color:var(--text-soft); font-size:.8rem; font-weight:500;">Empréstimos Ativos</span>
                                     <i class="bi bi-cash-stack fs-4 text-success"></i>
                                 </div>
                                 <div class="fs-2 fw-bold text-success" th:text="${resumo.emprestimosAtivos}">0</div>
@@ -38,7 +38,7 @@
                         <div class="card card-dark h-100">
                             <div class="card-body">
                                 <div class="d-flex align-items-center justify-content-between mb-2">
-                                    <span style="color:#c5cad8; font-size:.8rem; font-weight:500;">Em Atraso</span>
+                                    <span style="color:var(--text-soft); font-size:.8rem; font-weight:500;">Em Atraso</span>
                                     <i class="bi bi-exclamation-triangle fs-4 text-danger"></i>
                                 </div>
                                 <div class="fs-2 fw-bold text-danger" th:text="${resumo.emprestimosAtrasados}">0</div>
@@ -49,7 +49,7 @@
                         <div class="card card-dark h-100">
                             <div class="card-body">
                                 <div class="d-flex align-items-center justify-content-between mb-2">
-                                    <span style="color:#c5cad8; font-size:.8rem; font-weight:500;">Total a Receber</span>
+                                    <span style="color:var(--text-soft); font-size:.8rem; font-weight:500;">Total a Receber</span>
                                     <i class="bi bi-currency-dollar fs-4 text-warning"></i>
                                 </div>
                                 <div class="fs-2 fw-bold text-warning"
@@ -120,7 +120,7 @@
                                             </td>
                                         </tr>
                                         <tr th:if="${#lists.isEmpty(emprestimosRecentes)}">
-                                            <td colspan="5" class="text-center py-3" style="color:#9ba3b8">Nenhum empréstimo encontrado.</td>
+                                            <td colspan="5" class="text-center py-3" style="color:var(--text-muted)">Nenhum empréstimo encontrado.</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -142,7 +142,7 @@
                                         <div class="d-flex justify-content-between align-items-center">
                                             <div>
                                                 <div class="fw-semibold small" th:text="${e.motorista.nome}"></div>
-                                                <div style="font-size:.75rem; color:#9ba3b8"
+                                                <div style="font-size:.75rem; color:var(--text-muted)"
                                                      th:text="${e.descricaoStatus} + ' · liberado em ' + ${#temporals.format(e.dataInicio, 'dd/MM/yyyy')}"></div>
                                             </div>
                                             <span class="text-danger fw-bold small"
@@ -150,7 +150,7 @@
                                         </div>
                                     </li>
                                     <li class="list-group-item bg-transparent border-secondary text-center py-4"
-                                        style="color:#9ba3b8"
+                                        style="color:var(--text-muted)"
                                         th:if="${#lists.isEmpty(emprestimosAtrasados)}">
                                         <i class="bi bi-check-circle text-success d-block fs-4 mb-1"></i>
                                         Nenhum atraso

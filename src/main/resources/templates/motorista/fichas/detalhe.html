@@ -18,7 +18,7 @@
                                 Ficha nº <span th:text="${ficha.id}"></span>
                                 <span class="badge align-middle ms-2" th:classappend="${ficha.badgeClass}" th:text="${ficha.descricaoStatus}"></span>
                             </h2>
-                            <small style="color:#9ba3b8">Ficha de Cadastro e Termo de Adesão – Empréstimo</small>
+                            <small style="color:var(--text-muted)">Ficha de Cadastro e Termo de Adesão – Empréstimo</small>
                         </div>
                     </div>
                     <a th:href="@{/motorista/fichas/{id}/imprimir(id=${ficha.id})}" target="_blank" class="btn btn-outline-secondary btn-sm">
@@ -107,7 +107,7 @@
                                     <ul class="mb-0 mt-1"><li th:each="p : ${pendencias}" th:text="${p}"></li></ul>
                                 </div>
 
-                                <p class="small" style="color:#c5cad8">
+                                <p class="small" style="color:var(--text-soft)">
                                     Leia a ficha ao lado com atenção. Ao assinar, você confirma com a sua senha e o sistema registra
                                     data, hora, IP e uma impressão digital (hash) do documento. Depois disso a ficha não pode mais ser alterada.
                                 </p>

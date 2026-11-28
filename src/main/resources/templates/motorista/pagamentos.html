@@ -8,7 +8,7 @@
                 <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
                     <div>
                         <h2 class="fw-bold mb-0 text-amber">Meus Pagamentos</h2>
-                        <small style="color:#9ba3b8">Pagamentos, multas e quitações de todos os seus empréstimos</small>
+                        <small style="color:var(--text-muted)">Pagamentos, multas e quitações de todos os seus empréstimos</small>
                     </div>
                     <a th:if="${emprestimo}" th:href="@{/motorista/informar-pagamento}" class="btn btn-amber btn-sm">
                         <i class="bi bi-plus-lg me-1"></i>Informar Pagamento
@@ -30,10 +30,10 @@
                                     <td><span class="badge" th:classappend="${p.badgeClass}" th:text="${p.descricaoStatus}"></span></td>
                                     <td th:text="${p.confirmadoEm != null} ? ${#temporals.format(p.confirmadoEm, 'dd/MM/yyyy HH:mm')} : '—'"></td>
                                     <td><th:block th:replace="~{fragments/comprovante :: botoes(${p}, '/motorista/pagamentos')}"></th:block></td>
-                                    <td style="color:#9ba3b8" th:text="${p.observacao ?: '—'}"></td>
+                                    <td style="color:var(--text-muted)" th:text="${p.observacao ?: '—'}"></td>
                                 </tr>
                                 <tr th:if="${pagamentos == null or #lists.isEmpty(pagamentos)}">
-                                    <td colspan="7" class="text-center py-5" style="color:#9ba3b8">
+                                    <td colspan="7" class="text-center py-5" style="color:var(--text-muted)">
                                         <i class="bi bi-inbox fs-3 d-block mb-2"></i>Nenhum pagamento registrado.
                                     </td>
                                 </tr>

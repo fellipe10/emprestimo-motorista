@@ -2,12 +2,23 @@
 <html lang="pt-BR"
       xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
-      th:fragment="layout(content, extraCss, extraJs)">
+      th:fragment="layout(content, extraCss, extraJs)"
+      data-theme="dark" data-bs-theme="dark">
 
     <head>
         <meta charset="UTF-8"/>
         <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-        <title>EmpréstimosApp</title>
+        <title>Bandeira 2</title>
+
+        <script>
+            // Tema claro/escuro: aplica a escolha salva neste navegador antes de desenhar a tela
+            (function () {
+                var tema = 'dark';
+                try { tema = localStorage.getItem('tema') === 'light' ? 'light' : 'dark'; } catch (e) {}
+                document.documentElement.setAttribute('data-theme', tema);
+                document.documentElement.setAttribute('data-bs-theme', tema);
+            })();
+        </script>
 
         <link rel="preconnect" href="https://fonts.googleapis.com"/>
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -32,6 +43,28 @@
                 --sidebar-w:   260px;
                 --radius:      12px;
                 --amber:       var(--accent);
+                --text-soft:   #c5cad8;
+                --input-bg:    rgba(255,255,255,.04);
+                --input-bg-focus: rgba(255,255,255,.06);
+                --row-hover:   rgba(240,165,0,.05);
+                --amber-box-bg: #1a1400;
+            }
+
+            /* ── Tema claro ── */
+            [data-theme="light"] {
+                --bg:          #f4f6fa;
+                --bg-card:     #ffffff;
+                --bg-sidebar:  #ffffff;
+                --accent:      #c78500;
+                --accent-dim:  rgba(199,133,0,.12);
+                --text:        #1c2130;
+                --text-muted:  #5f6880;
+                --text-soft:   #3d4558;
+                --border:      #dde2ec;
+                --input-bg:    #ffffff;
+                --input-bg-focus: #ffffff;
+                --row-hover:   rgba(199,133,0,.07);
+                --amber-box-bg: #fff7e0;
             }
 
             *, *::before, *::after { box-sizing: border-box; }
@@ -58,6 +91,7 @@
                 display: flex;
                 flex-direction: column;
                 z-index: 100;
+                overflow-x: hidden;
             }
 
             .sidebar-brand {
@@ -70,7 +104,12 @@
                 align-items: center;
                 gap: 10px;
                 text-decoration: none;
+                white-space: nowrap;
+                overflow: hidden;
+                max-width: 100%;
             }
+
+            .sidebar-brand span { overflow: hidden; text-overflow: ellipsis; }
 
             .sidebar-section {
                 font-size: .68rem;
@@ -132,6 +171,28 @@
                 color: var(--text);
             }
 
+            .topbar-title {
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                min-width: 0;
+            }
+
+            .btn-tema {
+                width: 34px; height: 34px;
+                border-radius: 50%;
+                border: 1px solid var(--border);
+                background: transparent;
+                color: var(--text-muted);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                transition: background .15s, color .15s;
+            }
+
+            .btn-tema:hover { background: var(--accent-dim); color: var(--accent); border-color: var(--accent); }
+
             .topbar-user {
                 display: flex;
                 align-items: center;
@@ -176,30 +237,34 @@
 
             /* ── Formulários ── */
             .form-control, .form-select {
-                background: rgba(255,255,255,.04);
+                background: var(--input-bg);
                 border: 1px solid var(--border);
                 color: var(--text);
                 border-radius: 8px;
             }
 
             .form-control:focus, .form-select:focus {
-                background: rgba(255,255,255,.06);
+                background: var(--input-bg-focus);
                 border-color: var(--accent);
                 color: var(--text);
                 box-shadow: 0 0 0 3px var(--accent-dim);
             }
 
             .form-control::placeholder { color: var(--text-muted); }
-            .form-control:disabled, .form-control[readonly] { background: rgba(255,255,255,.02); color: var(--text-muted); }
-            .form-select option { background: #181c27; }
+            .form-control:disabled, .form-control[readonly] { background: var(--bg); color: var(--text-muted); }
+            .form-select option { background: var(--bg-card); color: var(--text); }
             .form-label { color: var(--text); font-size: .875rem; font-weight: 500; }
             .form-text  { color: var(--text-muted) !important; }
 
             /* ── Tabela ── */
             .table-dark {
                 --bs-table-bg: transparent;
-                --bs-table-hover-bg: rgba(240,165,0,.05);
+                --bs-table-hover-bg: var(--row-hover);
                 --bs-table-border-color: var(--border);
+                --bs-table-color: var(--text);
+                --bs-table-hover-color: var(--text);
+                --bs-table-striped-color: var(--text);
+                --bs-table-active-color: var(--text);
                 color: var(--text);
             }
 
@@ -225,7 +290,20 @@
             .badge-pendente   { background: rgba(245,158,11,.15);  color: #f59e0b; }
             .badge-confirmado { background: rgba(34,197,94,.15);   color: #22c55e; }
             .badge-vencido    { background: rgba(239,68,68,.35);   color: #fff; }
-            .badge-aberta     { background: rgba(122,127,149,.15); color: #c5cad8; }
+            .badge-aberta     { background: rgba(122,127,149,.15); color: var(--text-soft); }
+
+            [data-theme="light"] .badge-ativo,
+            [data-theme="light"] .badge-confirmado { color: #15803d; }
+            [data-theme="light"] .badge-quitado    { color: #0369a1; }
+            [data-theme="light"] .badge-atrasado   { color: #b91c1c; }
+            [data-theme="light"] .badge-cancelado  { color: #5f6880; }
+            [data-theme="light"] .badge-pendente   { color: #b45309; }
+            [data-theme="light"] .badge-vencido    { background: #dc2626; color: #fff; }
+
+            /* Botões/elementos pensados para fundo escuro, ajustados no tema claro */
+            [data-theme="light"] .btn-outline-light { color: var(--text); border-color: var(--border); }
+            [data-theme="light"] .btn-outline-light:hover { background: var(--accent-dim); color: var(--accent); border-color: var(--accent); }
+            [data-theme="light"] .input-group-text.bg-dark { background: var(--bg) !important; color: var(--text-muted) !important; border-color: var(--border) !important; }
 
             /* ── Botões ── */
             .btn-amber { background: var(--accent); color: #000; font-weight: 600; border: none; border-radius: 8px; }
@@ -264,8 +342,8 @@
         <aside class="sidebar">
 
             <a href="#" class="sidebar-brand">
-                <i class="bi bi-lightning-charge-fill"></i>
-                EmpréstimosApp
+                <i class="bi bi-taxi-front-fill"></i>
+                <span>Bandeira 2</span>
             </a>
 
             <!-- ADMIN -->
@@ -366,6 +444,10 @@
             <header class="topbar">
                 <span class="topbar-title" th:text="${pageTitle ?: ''}"></span>
                 <div class="topbar-user">
+                    <button type="button" id="btnTema" class="btn-tema" title="Alternar tema claro / escuro"
+                            aria-label="Alternar tema claro / escuro">
+                        <i class="bi bi-moon-stars-fill"></i>
+                    </button>
                     <span sec:authentication="name"></span>
                     <div class="topbar-avatar">
                         <i class="bi bi-person-fill"></i>
@@ -397,6 +479,26 @@
         </div>
 
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script>
+            (function () {
+                var btn = document.getElementById('btnTema');
+                if (!btn) return;
+                var html = document.documentElement;
+                function atualizarIcone() {
+                    var claro = html.getAttribute('data-theme') === 'light';
+                    btn.innerHTML = claro ? '<i class="bi bi-moon-stars-fill"></i>' : '<i class="bi bi-sun-fill"></i>';
+                    btn.title = claro ? 'Mudar para tema escuro' : 'Mudar para tema claro';
+                }
+                btn.addEventListener('click', function () {
+                    var novo = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+                    html.setAttribute('data-theme', novo);
+                    html.setAttribute('data-bs-theme', novo);
+                    try { localStorage.setItem('tema', novo); } catch (e) {}
+                    atualizarIcone();
+                });
+                atualizarIcone();
+            })();
+        </script>
         <th:block th:replace="${extraJs} ?: ~{}"></th:block>
 
     </body>

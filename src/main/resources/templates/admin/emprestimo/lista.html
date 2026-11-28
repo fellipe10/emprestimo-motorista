@@ -8,7 +8,7 @@
                 <div class="d-flex align-items-center justify-content-between mb-4">
                     <div>
                         <h2 class="fw-bold mb-0 text-amber">Empréstimos</h2>
-                        <small style="color:#9ba3b8">Gerencie todos os empréstimos</small>
+                        <small style="color:var(--text-muted)">Gerencie todos os empréstimos</small>
                     </div>
                     <a th:href="@{/admin/emprestimos/novo}" class="btn btn-amber">
                         <i class="bi bi-plus-lg me-1"></i>Novo Empréstimo
@@ -98,7 +98,7 @@
                                     </td>
                                 </tr>
                                 <tr th:if="${#lists.isEmpty(emprestimos)}">
-                                    <td colspan="8" class="text-center py-5" style="color:#9ba3b8">
+                                    <td colspan="8" class="text-center py-5" style="color:var(--text-muted)">
                                         <i class="bi bi-inbox fs-3 d-block mb-2"></i>
                                         Nenhum empréstimo encontrado.
                                     </td>
